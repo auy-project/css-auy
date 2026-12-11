@@ -1,0 +1,74 @@
+# Fonte normativa do vocabulário e da política de `tw!` (M3).
+# Tabelas Rust são derivadas por `tools/gen_tw_spec.py`; nunca editá-las à mão.
+# `spec_sha256` é o SHA-256 destes bytes com a linha `spec_sha256` removida.
+# Toda mudança aqui exige regeneração, validação e decisão quando altera contrato.
+
+[meta]
+version = "1"
+tailwind = "4"
+spec_sha256 = "7ae14826b815f42339d485cc415045aa9ca58172629c0e2119d2e506436e9f8b"
+
+[variants]
+allowed = [
+  "active", "checked", "disabled", "focus-visible", "hover", "lg", "md",
+  "motion-reduce", "motion-safe", "print", "xl",
+]
+
+[policy]
+no_important = true
+no_arbitrary = true
+no_transition_all = true
+outline_none_requires_focus_visible = true
+no_list_none = true
+no_user_select_none = true
+prefer_focus_visible = true
+
+# Nomes usados pela política: a utility proibida precisa existir na spec para que o
+# erro seja de política (não de allowlist). `base_for_variants` é usado nos testes gerados.
+[names]
+transition_all = "transition-all"
+list_none = "list-none"
+user_select_none = "user-select-none"
+outline_none = "outline-none"
+outline_prefix = "outline"
+focus_variant = "focus"
+focus_visible_variant = "focus-visible"
+base_for_variants = "flex"
+
+# Familias expandidas pelo gerador: a chave é o prefixo do `*` em `[groups]`.
+[theme]
+"p-" = ["0", "1", "2", "3", "4", "6", "8"]
+"px-" = ["0", "1", "2", "3", "4", "6", "8"]
+"py-" = ["0", "0.5", "1", "1.5", "2", "2.5", "3", "4", "6"]
+"m-" = ["0", "1", "2", "4", "6"]
+"mt-" = ["0", "1", "2", "4"]
+"gap-" = ["0", "1", "2", "3", "4", "6", "8"]
+"text-" = [
+  "xs", "sm", "base", "lg", "xl", "2xl",
+  "zinc-50", "zinc-100", "zinc-200", "zinc-300", "zinc-700", "zinc-800", "zinc-900",
+  "white", "black",
+]
+"leading-" = ["none", "tight", "normal", "relaxed", "loose"]
+"bg-" = [
+  "zinc-50", "zinc-100", "zinc-200", "zinc-300", "zinc-700", "zinc-800", "zinc-900",
+  "white", "black",
+]
+"border-" = ["zinc-200", "zinc-300", "zinc-700", "zinc-800"]
+"opacity-" = ["0", "25", "50", "75", "100"]
+"outline-" = ["none", "0", "1", "2", "4"]
+"outline-offset-" = ["0", "1", "2", "4"]
+
+[groups]
+layout = [
+  "block", "inline", "inline-flex", "flex", "grid", "hidden",
+  "items-center", "items-start", "justify-center", "justify-between",
+]
+spacing = ["p-*", "px-*", "py-*", "m-*", "mt-*", "gap-*"]
+sizing = ["w-full", "w-auto", "h-full", "h-screen", "max-w-sm", "max-w-md", "max-w-lg", "min-h-screen"]
+typography = ["text-*", "font-normal", "font-medium", "font-semibold", "font-bold", "leading-*", "text-left", "text-center", "tracking-tight"]
+surface = ["bg-*", "border", "border-0", "border-2", "border-*", "rounded-sm", "rounded-md", "rounded-lg", "rounded-full", "shadow-sm", "shadow-md"]
+opacity = ["opacity-*"]
+transition = ["transition", "transition-colors", "transition-opacity", "transition-none", "transition-all"]
+list = ["list-none", "list-disc"]
+selection = ["user-select-none", "user-select-auto"]
+outline = ["outline-*", "outline-offset-*"]

@@ -1,0 +1,55 @@
+@layer tokens, reset, base, components, state, utilities, a11y, print;
+@property --auy-brand {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #555ac8;
+}
+@property --auy-contrast-ring-width {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0.25rem;
+}
+@property --auy-focus-offset {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0.125rem;
+}
+@property --auy-focus-ring {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #1b1b1b;
+}
+@property --auy-focus-ring-width {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0.125rem;
+}
+input {
+  border-width: 0.05rem;
+  min-block-size: 2.4rem;
+  transition-duration: 0.15s;
+}
+.field {
+  border-color: var(--auy-brand);
+}
+:focus-visible {
+  outline: var(--auy-focus-ring-width) solid var(--auy-focus-ring);
+  outline-offset: var(--auy-focus-offset);
+}
+@media (forced-colors: active) {
+  :focus-visible {
+    outline-color: CanvasText;
+  }
+}
+@media (prefers-contrast: more) {
+  :focus-visible {
+    outline: var(--auy-contrast-ring-width) solid var(--auy-focus-ring);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    scroll-behavior: auto;
+    animation-duration: 0s;
+    transition-duration: 0s;
+  }
+}

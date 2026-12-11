@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>E2E</title>
+<!-- O CSS vem do StaticSheet canônico e auditado; o wrapper Safe é aplicado em Rust. -->
+<style>{{ css }}</style>
+</head>
+<body>
+<main>
+<section class="{% for token in classes %}{{ token }}{% if !loop.last %} {% endif %}{% endfor %}"><h1>Painel</h1></section>
+<button type="button" class="{% for token in action %}{{ token }}{% if !loop.last %} {% endif %}{% endfor %}">Entrar</button>
+</main>
+</body>
+</html>

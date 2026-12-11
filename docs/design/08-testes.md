@@ -65,6 +65,16 @@ python3 tools/validate_css_spec.py
 python3 tools/check_links.py
 python3 -m unittest discover -s tools/tests
 cargo +1.92 test --workspace --lib --locked
+
+python3 tools/gen_tw_spec.py --check
+python3 tools/validate_tw_spec.py
+python3 tools/gen_oklch_vectors.py --check
+cargo check --manifest-path fuzz/Cargo.toml
+cargo check --manifest-path examples/portal/Cargo.toml
+cargo test --manifest-path examples/e2e/Cargo.toml
+cargo test --manifest-path examples/e2e/Cargo.toml --no-default-features
+cargo clippy --manifest-path examples/e2e/Cargo.toml --all-targets --all-features -- -D warnings
+cargo tree --manifest-path examples/e2e/Cargo.toml --no-default-features -e normal
 cargo deny check && cargo audit && cargo machete
 cargo package -p css-auy-macros-core --locked
 ```
@@ -74,7 +84,7 @@ Mais Miri no `const`/emissor e o job de fuzz.
 ## 5. MSRV
 
 O alvo do CI roda `cargo +1.92 test --workspace --lib --locked`. Os `.stderr` de `trybuild` são
-artefatos do rustc 1.99 e não são comparados na MSRV. Não os regenere para "consertar" diferença de
+artefatos do rustc 1.100 (D35) e não são comparados na MSRV. Não os regenere para "consertar" diferença de
 compilador sem intenção.
 
 ## 6. Regras de qualidade dos testes

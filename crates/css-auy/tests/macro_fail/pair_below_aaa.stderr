@@ -1,0 +1,14 @@
+error: par texto/fundo abaixo de AAA: contraste 109 bp, mínimo 700 bp
+  --> tests/macro_fail/pair_below_aaa.rs:4:13
+   |
+ 4 |       let _ = css! {
+   |  _____________^
+ 5 | |         palette Var {
+ 6 | |             low = oklch(0.5 0 0),
+ 7 | |             lower = oklch(0.52 0 0),
+ 8 | |         }
+ 9 | |         base { body { text: (low, lower); } }
+10 | |     };
+   | |_____^
+   |
+   = note: this error originates in the macro `css` (in Nightly builds, run with -Z macro-backtrace for more info)

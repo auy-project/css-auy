@@ -1,0 +1,38 @@
+[package]
+name = "css-auy"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+documentation = "https://docs.rs/css-auy"
+description = "Typed, deterministic CSS artifacts with accessibility by construction."
+keywords = ["css", "no-std", "accessibility", "deterministic", "tokens"]
+categories = ["web-programming", "no-std"]
+
+[lib]
+name = "css_auy"
+
+[lints]
+workspace = true
+
+[dependencies]
+cssparser = { workspace = true, optional = true }
+css-auy-macros = { workspace = true, optional = true }
+html-auy = { workspace = true, optional = true, features = ["audit"] }
+html5ever = { workspace = true, optional = true }
+markup5ever_rcdom = { workspace = true, optional = true }
+
+[dev-dependencies]
+trybuild = { workspace = true }
+proptest = "1.12"
+
+[features]
+default = []
+audit = ["dep:cssparser"]
+macros = ["dep:css-auy-macros"]
+tailwind = ["macros"]
+document = ["audit", "dep:html-auy", "dep:html5ever", "dep:markup5ever_rcdom"]
+
+[package.metadata.docs.rs]
+all-features = true

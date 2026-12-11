@@ -17,9 +17,9 @@ A saída é canônica nesta ordem exata:
    Nunca sort: em CSS a ordem é semântica.
 4. `\n` apenas; sem BOM, sem comentário, sem linha em branco dupla; o arquivo termina com `\n`.
 5. Uma declaração por linha, `prop: value;`, indentação de 2 espaços, seletor em linha própria.
-6. Números: inteiros com ponto decimal fixo (`1.25rem`), zero à esquerda sempre, `0` sem unidade no
-   topo da declaração; dentro de `calc`, o zero carrega a unidade (`0rem`, `0%`). Sem notação
-   científica.
+6. Números: inteiros em centésimos, fração com no máximo duas casas e zeros à direita removidos
+   (`1.25rem`, `1.2rem`, `1rem`); `0` sem unidade no topo da declaração; dentro de `calc`, o zero
+   carrega a unidade (`0rem`, `0%`). Sem notação científica (D36).
 7. `calc` só existe via `Expr<T>`: forma normalizada, `calc(...)` para aritmética, `min()`/`max()`/
    `clamp()` no topo, parênteses mínimos por precedência, espaços canônicos em ` + `, ` - `, ` * `,
    ` / `. Nenhum `calc` aninhado redundante.

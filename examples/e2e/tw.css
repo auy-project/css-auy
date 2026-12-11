@@ -1,0 +1,11 @@
+@layer utilities {
+.inline-flex { display: inline-flex; }
+.items-center { align-items: center; }
+.gap-2 { gap: 0.5rem; }
+.rounded-sm { border-radius: 0.125rem; }
+.px-4 { padding-inline: 1rem; }
+.py-2\.5 { padding-block: 0.625rem; }
+.text-sm { font-size: 0.875rem; }
+.transition-colors { transition-duration: 150ms; }
+.hover\:bg-zinc-800:hover { background: var(--auy-canvas); }
+}

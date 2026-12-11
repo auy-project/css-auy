@@ -1,0 +1,7 @@
+error: `py-2.5x` (bytes 5..12): utility não existe na allowlist; tokens próximos: py-2.5; para adicionar, edite spec/tailwind.toml
+ --> tests/tw_fail/unknown_utility.rs:4:13
+  |
+4 |     let _ = tw!("px-4 py-2.5x");
+  |             ^^^^^^^^^^^^^^^^^^^
+  |
+  = note: this error originates in the macro `tw` (in Nightly builds, run with -Z macro-backtrace for more info)

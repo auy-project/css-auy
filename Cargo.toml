@@ -1,0 +1,133 @@
+# Workspace `css-auy`: CSS como artefato tipado e determinístico.
+#
+# Crates publicáveis em ordem de dependência:
+#   css-auy-macros-core → css-auy-macros → css-auy
+#
+# `tests/no_std_consumer` é um consumidor de compilação (publish = false) que prova que a árvore
+# normal do `css-auy` continua `no_std + alloc`.
+[workspace]
+members = [
+    "crates/css-auy",
+    "crates/css-auy-macros",
+    "crates/css-auy-macros-core",
+    "tests/no_std_consumer",
+]
+resolver = "3"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.92"
+license = "Apache-2.0"
+repository = "https://github.com/st-all-one/css-auy"
+
+[workspace.dependencies]
+css-auy-macros = { version = "0.1.0", path = "crates/css-auy-macros" }
+html-auy = { version = "0.2.0", path = "../html-auy/crates/html-auy" }
+proc-macro2 = "1"
+quote = "1"
+cssparser = "0.38"
+html5ever = "0.27"
+markup5ever_rcdom = "0.3"
+trybuild = "1"
+# Níveis (deny/warn) ficam aqui; valores (limiares, allowlists) ficam em `clippy.toml`.
+# Cada crate precisa de `[lints] workspace = true`, senão herda o default e o gate vira ficção.
+[workspace.lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"
+unused_qualifications = "deny"
+unused_lifetimes = "deny"
+elided_lifetimes_in_paths = "deny"
+single_use_lifetimes = "deny"
+trivial_casts = "deny"
+trivial_numeric_casts = "deny"
+unreachable_pub = "warn"
+unsafe_op_in_unsafe_fn = "deny"
+let_underscore_drop = "deny"
+macro_use_extern_crate = "deny"
+meta_variable_misuse = "deny"
+non_ascii_idents = "deny"
+noop_method_call = "deny"
+unused_import_braces = "deny"
+variant_size_differences = "warn"
+
+[workspace.lints.rustdoc]
+broken_intra_doc_links = "deny"
+
+[workspace.lints.clippy]
+all = { level = "deny", priority = -1 }
+correctness = { level = "deny", priority = -1 }
+suspicious = { level = "deny", priority = -1 }
+style = { level = "deny", priority = -1 }
+complexity = { level = "deny", priority = -1 }
+perf = { level = "deny", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
+nursery = { level = "warn", priority = -1 }
+cargo = { level = "warn", priority = -1 }
+
+# Parser e codegen são iteradores e índices por natureza; estes quatro nascem `allow` no
+# workspace (mesma convenção do `html-auy`) porque `#[expect]` por arquivo não é viável.
+module_name_repetitions = "allow"
+similar_names = "allow"
+many_single_char_names = "allow"
+min_ident_chars = "allow"
+
+# ── restriction: o que não pode existir neste crate ──
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+unreachable = "deny"
+indexing_slicing = "deny"
+arithmetic_side_effects = "deny"
+as_conversions = "deny"
+cast_possible_truncation = "deny"
+cast_sign_loss = "deny"
+cast_possible_wrap = "deny"
+cast_precision_loss = "deny"
+disallowed_types = "deny"
+disallowed_methods = "deny"
+print_stdout = "deny"
+print_stderr = "deny"
+todo = "deny"
+unimplemented = "deny"
+dbg_macro = "deny"
+mem_forget = "deny"
+allow_attributes_without_reason = "deny"
+let_underscore_must_use = "deny"
+let_underscore_untyped = "warn"
+wildcard_imports = "deny"
+multiple_unsafe_ops_per_block = "deny"
+undocumented_unsafe_blocks = "deny"
+exit = "deny"
+disallowed_names = "deny"
+absolute_paths = "warn"
+fn_params_excessive_bools = "deny"
+struct_excessive_bools = "deny"
+await_holding_lock = "deny"
+await_holding_refcell_ref = "deny"
+
+# Pedantic cosmético: `const` é exigido onde o contrato pede, não em toda função trivial; os
+# tipos de erro são públicos e documentados; valores `Copy` pequenos são passados por valor.
+missing_const_for_fn = "allow"
+missing_errors_doc = "allow"
+must_use_candidate = "allow"
+return_self_not_must_use = "allow"
+needless_pass_by_value = "allow"
+
+large_enum_variant = "deny"
+result_large_err = "warn"
+large_types_passed_by_value = "warn"
+large_stack_arrays = "deny"
+large_stack_frames = "warn"
+large_futures = "warn"
+
+[profile.release]
+overflow-checks = true
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = "symbols"
+
+[profile.dev]
+overflow-checks = true
+debug-assertions = true

@@ -156,3 +156,21 @@ Toda regra nova declara a linha do §3 a que pertence, com teste que prova a rej
 3. Gramática literal `css_literal!` para o consumidor que quer escrever CSS-like.
 4. Spec aberta do consumidor só com consumidor externo.
 5. `raw!` só se houver requisito de artefato único e orçamento aprovado.
+
+## 13. Estado da implementação (2026-12-11)
+
+A revisão pós-M5 registrou em [D39](decisoes.md#d39--alcance-da-revisão-de-flexibilidade-2026-12-11)
+o que passou a existir e o que continua adiado com gatilho. Em resumo:
+
+| Item | Estado |
+|---|---|
+| Vocabulário gerado, `CssIdent`, traits seladas, codegen de TOML, `trybuild`/golden | implementados |
+| Álgebra de valores (`Length<U>`, `Expr<T>`, `Var`, `calc_rule` com normalização canônica) | implementada; `Var<T>` genérico, `mix` e `alpha` adiados com gatilho (D39) |
+| `tw!` e escape contido (`audit::file`) | implementados; `raw!` continua exigindo decisão nova (D8) |
+| Componentes via `classes!` e `ClassToken` | implementados; crate de design system separado entra com segundo consumidor |
+| Gramática literal `css_literal!` | adiada com gatilho (D10/D39); `css!` continua com valores da spec |
+| Spec aberta do consumidor | adiada (D9) |
+| Trait extensível de regra de auditoria e `Span` em todo diagnóstico | adiados com gatilho (D11/D39) |
+
+Os quatro cenários de uso cruzado — `html-auy`, nenhum deles, Askama e `tw!` + `css!` no mesmo
+escopo — são executados por `examples/e2e/`; ver [10-integracoes](10-integracoes.md) §1 e §2.

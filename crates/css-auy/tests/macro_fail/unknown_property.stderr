@@ -1,0 +1,11 @@
+error: propriedade desconhecida: `colour`; próxima: `color`
+ --> tests/macro_fail/unknown_property.rs:4:13
+  |
+4 |       let _ = css! {
+  |  _____________^
+5 | |         palette Var { ink = oklch(0.24 0.02 250) }
+6 | |         base { body { colour: ink; } }
+7 | |     };
+  | |_____^
+  |
+  = note: this error originates in the macro `css` (in Nightly builds, run with -Z macro-backtrace for more info)

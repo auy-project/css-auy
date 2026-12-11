@@ -1,7 +1,10 @@
 # docs/design
 
-Índice da documentação de projeto do `css-auy`. Tudo aqui está em **pré-implementação**: os
-documentos fixam contrato, não descrevem código existente.
+M0–M5 estão implementados: spec e geradores, núcleo tipado, emissor canônico, baseline `a11y`,
+`audit::file`, `TwClass`/`tw!`, `css!`/`palette!`/`classes!`/`css_static!`, `StaticSheet`,
+`audit::document`, `Composition`, fuzz, portal e suíte e2e de usabilidade (D39). As features são
+explícitas por D38: o default continua sem dependências. A revisão de flexibilidade e suas pendências
+com gatilho estão em [`07-flexibilidade-e-rigor`](07-flexibilidade-e-rigor.md) §13.
 
 ## Ordem de leitura
 

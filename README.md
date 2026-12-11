@@ -1,8 +1,8 @@
 # css-auy
 
-> **Status:** pré-implementação. Este repositório guarda o contrato de projeto, não a biblioteca.
-> Nenhuma API aqui está publicada. Os documentos de `docs/design/` são a fonte de verdade até o
-> primeiro release, e toda mudança de contrato passa por eles antes do código.
+> **Status:** implementação de M0–M5 concluída; API em estabilização para `0.1.0`.
+> As garantias e proibições em `docs/design/` continuam sendo a fonte de verdade; cada mudança de
+> contrato passa por `docs/design/decisoes.md` antes do código.
 
 **CSS é um artefato, não um texto.** A folha é construída por tipos que só conseguem expressar
 declarações válidas, a saída é canônica byte a byte, e o que não é decidível estaticamente **não é
@@ -64,7 +64,7 @@ não entram no `StyleSheet`. Ver [`06-tailwind`](docs/design/06-tailwind.md).
 O índice e a ordem de leitura estão em [`docs/design/README.md`](docs/design/README.md). O registro
 das decisões está em [`docs/design/decisoes.md`](docs/design/decisoes.md).
 
-## Exemplo de projeto (ainda não compilável)
+## Exemplo de projeto
 
 ```rust
 // Folha tipada: o builder é o contrato; a macro é açúcar.
@@ -94,9 +94,27 @@ html! {
 }
 ```
 
+Exemplo ilustrativo: os nomes de domínio (`Var`, `Space`, `Radius`) vêm da spec/consumidor; o
+código compilável está em `examples/portal/`. Usos cruzados e verificáveis — com `html-auy`, sem
+ele, com Askama e com `tw!` junto de `css!` no mesmo escopo — estão em `examples/e2e/`.
+
+## Features
+
+| Feature | Habilita | Dependências puxadas |
+|---|---|---|
+| (default) | builder, tokens, emissor canônico, baseline `a11y` e `StyleSheet::audit()` | nenhuma (`no_std + alloc`) |
+| `audit` | `css_auy::audit::file` para CSS de terceiros | `cssparser` |
+| `macros` | `css!`, `css_static!`, `palette!`, `classes!` e `StaticSheet` | `css-auy-macros` |
+| `tailwind` | `tw!`, `TwClass` e a política da allowlist | `macros` |
+| `document` | `audit::document`, `Composition` e a ponte com `html-auy` | `audit`, `html-auy`, `html5ever` |
+
+As macros são explícitas por decisão D38: o caminho padrão continua com árvore normal sem
+dependências. `document` implica `audit` porque a auditoria de montagem reusa os limites e os ids
+estáveis do auditor de arquivo.
+
 ## Requisitos
 
-- Rust edition 2024, MSRV 1.92; toolchain de desenvolvimento pinada em 1.99.
+- Rust edition 2024, MSRV 1.92; toolchain de desenvolvimento pinada em 1.100 (D35).
 - `no_std` + `alloc` no crate público; `audit`, `document` e `tailwind` são features opcionais.
   `audit`/`document` podem exigir `std` por causa dos parsers; a árvore normal não.
 - Licença: Apache-2.0 no seed atual. A paridade com o `html-auy` (MIT OR Apache-2.0) é uma decisão

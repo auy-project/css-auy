@@ -1,0 +1,15 @@
+/home/one/projects/one/css-auy/examples/e2e/target/debug/build/markup5ever/9a21c3e2e12601c3/out/markup5ever-9a21c3e2e12601c3.d: /home/one/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/markup5ever-0.12.1/lib.rs /home/one/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/markup5ever-0.12.1/data/mod.rs /home/one/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/markup5ever-0.12.1/interface/mod.rs /home/one/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/markup5ever-0.12.1/interface/tree_builder.rs /home/one/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/markup5ever-0.12.1/serialize.rs /home/one/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/markup5ever-0.12.1/util/buffer_queue.rs /home/one/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/markup5ever-0.12.1/util/smallcharset.rs /home/one/projects/one/css-auy/examples/e2e/target/debug/build/markup5ever/558ae68dcbbf178a/out/generated.rs /home/one/projects/one/css-auy/examples/e2e/target/debug/build/markup5ever/558ae68dcbbf178a/out/named_entities.rs
+
+/home/one/projects/one/css-auy/examples/e2e/target/debug/build/markup5ever/9a21c3e2e12601c3/out/libmarkup5ever-9a21c3e2e12601c3.rmeta: /home/one/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/markup5ever-0.12.1/lib.rs /home/one/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/markup5ever-0.12.1/data/mod.rs /home/one/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/markup5ever-0.12.1/interface/mod.rs /home/one/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/markup5ever-0.12.1/interface/tree_builder.rs /home/one/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/markup5ever-0.12.1/serialize.rs /home/one/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/markup5ever-0.12.1/util/buffer_queue.rs /home/one/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/markup5ever-0.12.1/util/smallcharset.rs /home/one/projects/one/css-auy/examples/e2e/target/debug/build/markup5ever/558ae68dcbbf178a/out/generated.rs /home/one/projects/one/css-auy/examples/e2e/target/debug/build/markup5ever/558ae68dcbbf178a/out/named_entities.rs
+
+/home/one/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/markup5ever-0.12.1/lib.rs:
+/home/one/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/markup5ever-0.12.1/data/mod.rs:
+/home/one/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/markup5ever-0.12.1/interface/mod.rs:
+/home/one/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/markup5ever-0.12.1/interface/tree_builder.rs:
+/home/one/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/markup5ever-0.12.1/serialize.rs:
+/home/one/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/markup5ever-0.12.1/util/buffer_queue.rs:
+/home/one/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/markup5ever-0.12.1/util/smallcharset.rs:
+/home/one/projects/one/css-auy/examples/e2e/target/debug/build/markup5ever/558ae68dcbbf178a/out/generated.rs:
+/home/one/projects/one/css-auy/examples/e2e/target/debug/build/markup5ever/558ae68dcbbf178a/out/named_entities.rs:
+
+# env-dep:OUT_DIR=/home/one/projects/one/css-auy/examples/e2e/target/debug/build/markup5ever/558ae68dcbbf178a/out

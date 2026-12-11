@@ -1,0 +1,187 @@
+# Fonte normativa do vocabulário CSS do `css-auy` (M0/M1).
+# Tabelas Rust são derivadas por `tools/gen_css_spec.py`; nunca editá-las à mão.
+# Toda mudança aqui exige: decisão em docs/design/decisoes.md quando altera contrato,
+# regeneração, validação e ajuste das contagens na documentação.
+
+[meta]
+version = "1"
+namespace = "auy"
+
+[layers]
+default = ["tokens", "reset", "base", "components", "state", "utilities", "a11y", "print"]
+aesthetic = ["tokens", "reset", "base", "components", "state", "utilities"]
+required = ["a11y"]
+# `print` é camada de mídia: pode vir antes ou depois de `a11y`.
+media = ["print"]
+
+[units]
+allowed = ["rem", "em", "ch", "pct", "fr", "dvh"]
+print_only = ["px"]
+
+# Contraste em pontos base (1/100 de 1:1). Inteiros: nenhum float atravessa a API.
+[contrast]
+aaa_bp = 700
+aa_bp = 450
+large_bp = 300
+large_normal_centipx = 2400
+large_bold_centipx = 1866
+bold_weight = 700
+
+[font]
+weights = ["thin", "extra-light", "light", "normal", "medium", "semi-bold", "bold", "extra-bold", "black"]
+scales = ["xs", "sm", "body", "lg", "xl", "2xl", "3xl"]
+
+# `kind` é o tipo do valor que a declaração aceita; `scopes` são as camadas onde ela pode
+# aparecer. Fora desses escopos a regra é erro de `StyleSheet::audit`.
+[properties]
+background = { kind = "Var", scopes = ["reset", "base", "components", "state"] }
+color = { kind = "Pair", scopes = ["reset", "base", "components", "state"] }
+border-color = { kind = "Var", scopes = ["reset", "base", "components", "state"] }
+border-width = { kind = "Length", scopes = ["reset", "base", "components", "state"] }
+border-radius = { kind = "Length", scopes = ["base", "components", "state"] }
+padding-inline = { kind = "Length", scopes = ["reset", "base", "components", "state", "print"] }
+padding-block = { kind = "Length", scopes = ["reset", "base", "components", "state"] }
+margin-inline = { kind = "Length", scopes = ["reset", "base", "components", "state", "print"] }
+margin-block = { kind = "Length", scopes = ["reset", "base", "components", "state"] }
+gap = { kind = "Length", scopes = ["base", "components", "state"] }
+inline-size = { kind = "Length", scopes = ["base", "components", "state"] }
+block-size = { kind = "Length", scopes = ["base", "components", "state"] }
+min-inline-size = { kind = "Length", scopes = ["base", "components", "state"] }
+min-block-size = { kind = "Length", scopes = ["base", "components", "state"] }
+max-inline-size = { kind = "Length", scopes = ["base", "components", "state"] }
+font-size = { kind = "Scale", scopes = ["reset", "base", "components", "state", "print"] }
+font-weight = { kind = "Weight", scopes = ["base", "components", "state"] }
+line-height = { kind = "Ratio", scopes = ["reset", "base", "components", "state"] }
+text-align = { kind = "Enum", scopes = ["base", "components", "state"] }
+display = { kind = "Enum", scopes = ["reset", "base", "components", "state"] }
+align-items = { kind = "Enum", scopes = ["base", "components", "state"] }
+justify-content = { kind = "Enum", scopes = ["base", "components", "state"] }
+flex-wrap = { kind = "Enum", scopes = ["base", "components", "state"] }
+outline = { kind = "Outline", scopes = ["a11y"] }
+outline-color = { kind = "Var", scopes = ["a11y"] }
+outline-offset = { kind = "Length", scopes = ["a11y"] }
+opacity = { kind = "Ratio", scopes = ["base", "components", "state"] }
+transition-duration = { kind = "Duration", scopes = ["base", "components", "state"] }
+scroll-behavior = { kind = "Enum", scopes = ["a11y"] }
+animation-duration = { kind = "Duration", scopes = ["a11y"] }
+white-space = { kind = "Enum", scopes = ["base", "components", "state"] }
+
+# Elementos que a folha pode estilizar. Subconjunto de `spec/elements.toml` do html-auy.
+[elements]
+stylizable = [
+  "a", "abbr", "article", "aside", "blockquote", "body", "button", "caption", "code",
+  "dd", "details", "div", "dl", "dt", "em", "fieldset", "figcaption", "figure", "footer",
+  "form", "h1", "h2", "h3", "h4", "h5", "h6", "header", "hr", "input", "label",
+  "legend", "li", "main", "nav", "ol", "p", "pre", "section", "select", "small", "span",
+  "strong", "summary", "table", "tbody", "td", "tfoot", "th", "thead", "tr", "ul",
+]
+
+# Tokens reservados da baseline. `inherits` segue D27; `initial-value` tem unidade quando a
+# syntax é `<length>`/`<time>` e nunca é `var()`.
+[[token]]
+name = "focus-ring"
+syntax = "<color>"
+inherits = true
+initial = "#1b1b1b"
+
+[[token]]
+name = "focus-ring-width"
+syntax = "<length>"
+inherits = false
+initial = "0.125rem"
+
+[[token]]
+name = "focus-offset"
+syntax = "<length>"
+inherits = false
+initial = "0.125rem"
+
+[[token]]
+name = "contrast-ring-width"
+syntax = "<length>"
+inherits = false
+initial = "0.25rem"
+
+# Escala tipográfica: uma fonte de verdade para os tokens de `font-size` (D13, D21).
+[[token]]
+name = "font-xs"
+syntax = "<length>"
+inherits = true
+initial = "0.75rem"
+
+[[token]]
+name = "font-sm"
+syntax = "<length>"
+inherits = true
+initial = "0.875rem"
+
+[[token]]
+name = "font-body"
+syntax = "<length>"
+inherits = true
+initial = "1rem"
+
+[[token]]
+name = "font-lg"
+syntax = "<length>"
+inherits = true
+initial = "1.125rem"
+
+[[token]]
+name = "font-xl"
+syntax = "<length>"
+inherits = true
+initial = "1.25rem"
+
+[[token]]
+name = "font-2xl"
+syntax = "<length>"
+inherits = true
+initial = "1.5rem"
+
+[[token]]
+name = "font-3xl"
+syntax = "<length>"
+inherits = true
+initial = "2rem"
+
+# Baseline `a11y`: só regra ligada a critério WCAG. Cada regra vira um item de tabela gerada
+# e é emitida pela baseline em ordem de spec (nunca por HashMap).
+[[a11y.rule]]
+id = "focus-visible"
+media = ""
+selector = ":focus-visible"
+criteria = ["2.4.7", "2.4.11"]
+declarations = [
+  ["outline", "var(--auy-focus-ring-width) solid var(--auy-focus-ring)"],
+  ["outline-offset", "var(--auy-focus-offset)"],
+]
+
+[[a11y.rule]]
+id = "forced-colors"
+media = "forced-colors: active"
+selector = ":focus-visible"
+criteria = ["1.4.3", "1.4.6"]
+declarations = [
+  ["outline-color", "CanvasText"],
+]
+
+[[a11y.rule]]
+id = "prefers-contrast-more"
+media = "prefers-contrast: more"
+selector = ":focus-visible"
+criteria = ["1.4.6"]
+declarations = [
+  ["outline", "var(--auy-contrast-ring-width) solid var(--auy-focus-ring)"],
+]
+
+[[a11y.rule]]
+id = "prefers-reduced-motion"
+media = "prefers-reduced-motion: reduce"
+selector = "*"
+criteria = ["2.3.3"]
+declarations = [
+  ["scroll-behavior", "auto"],
+  ["animation-duration", "0s"],
+  ["transition-duration", "0s"],
+]

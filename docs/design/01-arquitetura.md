@@ -30,7 +30,7 @@ O crate público é `no_std` + `alloc`. Features opcionais não vazam para a ár
 ```text
 css-auy/
   Cargo.toml              # workspace dos três crates
-  rust-toolchain.toml     # pin 1.99; MSRV 1.92 em rust-version
+  rust-toolchain.toml     # pin 1.100 (D35); MSRV 1.92 em rust-version
   AGENTS.md
   README.md
   spec/
@@ -51,6 +51,10 @@ css-auy/
   docs/
     design/
 ```
+
+Estado após M5: existem três crates (`css-auy`, `css-auy-macros`, `css-auy-macros-core`),
+`spec/css.toml`, `spec/tailwind.toml`, os geradores de spec/Tailwind/OKLCH, os módulos `audit`,
+`tw`, `document` e `composition`, `examples/portal/`, `fuzz/` e os orçamentos de bytes.
 
 ## 4. Dependências
 
@@ -128,7 +132,7 @@ reflow, animação. Nenhuma regra dessa lista vira tipo no `css-auy`. A regra de
 
 ## 9. Versões
 
-- Edition 2024; MSRV 1.92; toolchain de desenvolvimento 1.99.
+- Edition 2024; MSRV 1.92; toolchain de desenvolvimento 1.100 (D35).
 - Versão inicial `0.1.0`; os três crates publicam em ordem de dependência.
 - Licença do seed: Apache-2.0. Paridade com o `html-auy` (MIT OR Apache-2.0) é decisão aberta.
 

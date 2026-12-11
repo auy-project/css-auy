@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "fixtures": {
+    "portal.css": 1576,
+    "documentation.css": 1187,
+    "form.css": 1196
+  },
+  "portal_app_css": 2152
+}

@@ -1,0 +1,22 @@
+@layer tokens, components, a11y, print;
+
+@layer tokens {
+  :root {
+    --space: 1rem;
+  }
+}
+
+@layer components {
+  .card {
+    padding: var(--space);
+    transition: opacity 200ms;
+  }
+}
+
+@media print {
+  @layer print {
+    .card {
+      padding: 1px;
+    }
+  }
+}

@@ -133,3 +133,20 @@ let assets = [
 - Tailwind virando o modelo do `StyleSheet`.
 - `sniff` sendo dispensado porque o crate "já garante acessibilidade".
 - `audit` sendo tratado como sanitizador.
+
+## 9. Cenários e2e de usabilidade
+
+`examples/e2e/` é um consumidor standalone com um fixture compartilhado; os quatro cenários usam
+os mesmos tokens, classes e bytes de CSS, então a prova é de interoperabilidade, não de duplicação:
+
+| Cenário | Feature | O que prova |
+|---|---|---|
+| `without_html` | nenhuma | `css!` = builder = `css_static!`, `audit::file`, `ClassToken`, álgebra de valores; sem `html-auy` na árvore |
+| `with_html` | `document` | `html!` + `Class::of` com `tw!` e classes tipadas; `audit::document` acha defeito real e fica limpo no caso correto |
+| `with_askama` | `askama` | template `.html` recebe `StaticSheet` e classes de `css-auy`; o CSS dentro de `<style>` não sofre escaping e o HTML resultante é auditável |
+| `mixed_scope` | `document` (opcional) | `tw!` e `css!` no mesmo escopo, ordem de camadas com `tailwind` antes de `a11y`; também roda sem features |
+
+Askama é dependência **somente** deste exemplo standalone (D39). O crate público não a conhece:
+`cargo tree --manifest-path examples/e2e/Cargo.toml --no-default-features -e normal` não contém
+`askama` nem `html-auy`. O gate de pintura (`sniff`) continua fora do repositório; nenhum destes
+testes afirma medir contraste composto, oclusão, foco obscurecido ou reflow.

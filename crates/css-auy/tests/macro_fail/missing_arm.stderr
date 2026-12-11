@@ -1,0 +1,12 @@
+error: variante de classe sem braço: `Button`; `css!` exige match exaustivo
+ --> tests/macro_fail/missing_arm.rs:4:13
+  |
+4 |       let _ = css! {
+  |  _____________^
+5 | |         classes Class { Card, Button }
+6 | |         palette Var { ink = oklch(0.24 0.02 250), surface = oklch(0.98 0.01 250) }
+7 | |         components { Card => { background: surface; } }
+8 | |     };
+  | |_____^
+  |
+  = note: this error originates in the macro `css` (in Nightly builds, run with -Z macro-backtrace for more info)

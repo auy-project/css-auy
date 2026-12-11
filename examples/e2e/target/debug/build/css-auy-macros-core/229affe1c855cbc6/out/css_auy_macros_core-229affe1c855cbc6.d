@@ -1,0 +1,15 @@
+/home/one/projects/one/css-auy/examples/e2e/target/debug/build/css-auy-macros-core/229affe1c855cbc6/out/css_auy_macros_core-229affe1c855cbc6.d: /home/one/projects/one/css-auy/crates/css-auy-macros-core/src/lib.rs /home/one/projects/one/css-auy/crates/css-auy-macros-core/src/color.rs /home/one/projects/one/css-auy/crates/css-auy-macros-core/src/tw.rs /home/one/projects/one/css-auy/crates/css-auy-macros-core/src/classes.rs /home/one/projects/one/css-auy/crates/css-auy-macros-core/src/palette.rs /home/one/projects/one/css-auy/crates/css-auy-macros-core/src/parser.rs /home/one/projects/one/css-auy/crates/css-auy-macros-core/src/css.rs /home/one/projects/one/css-auy/crates/css-auy-macros-core/src/table.rs /home/one/projects/one/css-auy/crates/css-auy-macros-core/src/tw_tables.rs
+
+/home/one/projects/one/css-auy/examples/e2e/target/debug/build/css-auy-macros-core/229affe1c855cbc6/out/libcss_auy_macros_core-229affe1c855cbc6.rlib: /home/one/projects/one/css-auy/crates/css-auy-macros-core/src/lib.rs /home/one/projects/one/css-auy/crates/css-auy-macros-core/src/color.rs /home/one/projects/one/css-auy/crates/css-auy-macros-core/src/tw.rs /home/one/projects/one/css-auy/crates/css-auy-macros-core/src/classes.rs /home/one/projects/one/css-auy/crates/css-auy-macros-core/src/palette.rs /home/one/projects/one/css-auy/crates/css-auy-macros-core/src/parser.rs /home/one/projects/one/css-auy/crates/css-auy-macros-core/src/css.rs /home/one/projects/one/css-auy/crates/css-auy-macros-core/src/table.rs /home/one/projects/one/css-auy/crates/css-auy-macros-core/src/tw_tables.rs
+
+/home/one/projects/one/css-auy/examples/e2e/target/debug/build/css-auy-macros-core/229affe1c855cbc6/out/libcss_auy_macros_core-229affe1c855cbc6.rmeta: /home/one/projects/one/css-auy/crates/css-auy-macros-core/src/lib.rs /home/one/projects/one/css-auy/crates/css-auy-macros-core/src/color.rs /home/one/projects/one/css-auy/crates/css-auy-macros-core/src/tw.rs /home/one/projects/one/css-auy/crates/css-auy-macros-core/src/classes.rs /home/one/projects/one/css-auy/crates/css-auy-macros-core/src/palette.rs /home/one/projects/one/css-auy/crates/css-auy-macros-core/src/parser.rs /home/one/projects/one/css-auy/crates/css-auy-macros-core/src/css.rs /home/one/projects/one/css-auy/crates/css-auy-macros-core/src/table.rs /home/one/projects/one/css-auy/crates/css-auy-macros-core/src/tw_tables.rs
+
+/home/one/projects/one/css-auy/crates/css-auy-macros-core/src/lib.rs:
+/home/one/projects/one/css-auy/crates/css-auy-macros-core/src/color.rs:
+/home/one/projects/one/css-auy/crates/css-auy-macros-core/src/tw.rs:
+/home/one/projects/one/css-auy/crates/css-auy-macros-core/src/classes.rs:
+/home/one/projects/one/css-auy/crates/css-auy-macros-core/src/palette.rs:
+/home/one/projects/one/css-auy/crates/css-auy-macros-core/src/parser.rs:
+/home/one/projects/one/css-auy/crates/css-auy-macros-core/src/css.rs:
+/home/one/projects/one/css-auy/crates/css-auy-macros-core/src/table.rs:
+/home/one/projects/one/css-auy/crates/css-auy-macros-core/src/tw_tables.rs:

@@ -1,0 +1,107 @@
+@layer tokens, reset, base, components, state, utilities, a11y, print;
+@property --auy-contrast-ring-width {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0.25rem;
+}
+@property --auy-focus-offset {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0.125rem;
+}
+@property --auy-focus-ring {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #1b1b1b;
+}
+@property --auy-focus-ring-width {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0.125rem;
+}
+@property --auy-font-2xl {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 1.5rem;
+}
+@property --auy-font-3xl {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 2rem;
+}
+@property --auy-font-body {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 1rem;
+}
+@property --auy-font-lg {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 1.125rem;
+}
+@property --auy-font-sm {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0.875rem;
+}
+@property --auy-font-xl {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 1.25rem;
+}
+@property --auy-font-xs {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0.75rem;
+}
+@property --auy-ink {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #182029;
+}
+@property --auy-md {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 1rem;
+}
+@property --auy-surface {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #f4f9ff;
+}
+body {
+  color: var(--auy-ink);
+  font-size: var(--auy-font-body);
+}
+.card {
+  background: var(--auy-surface);
+  padding-inline: 1rem;
+}
+.button {
+  background: var(--auy-surface);
+  padding-inline: 1rem;
+}
+.card:hover {
+  background: var(--auy-surface);
+}
+:focus-visible {
+  outline: var(--auy-focus-ring-width) solid var(--auy-focus-ring);
+  outline-offset: var(--auy-focus-offset);
+}
+@media (forced-colors: active) {
+  :focus-visible {
+    outline-color: CanvasText;
+  }
+}
+@media (prefers-contrast: more) {
+  :focus-visible {
+    outline: var(--auy-contrast-ring-width) solid var(--auy-focus-ring);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    scroll-behavior: auto;
+    animation-duration: 0s;
+    transition-duration: 0s;
+  }
+}

@@ -1,0 +1,5 @@
+# Toolchain de desenvolvimento: 1.100 (D35). MSRV: 1.92 (`rust-version` no workspace).
+[toolchain]
+channel = "1.100"
+components = ["rustfmt", "clippy"]
+profile = "minimal"

@@ -376,3 +376,91 @@ Formato: **D**ecisão, **C**ontexto, **A**lternativas, **C**onsequências, **R**
   (rejeitada).
 - **Consequências:** API a mais; teste da ordem resolvida.
 - **Revisitar:** se o navegador mudar a regra de primeira ocorrência.
+
+## D35 — Toolchain de desenvolvimento 1.100
+
+- **Status:** aceita.
+- **Decisão:** `rust-toolchain.toml` fixa 1.100; `rust-version` (MSRV) permanece 1.92 e o código da
+  biblioteca não usa API 1.100-only. `.stderr` de `trybuild`, quando existirem, são artefatos de 1.100.
+- **Contexto:** a skill `rust` e o ambiente de implementação são 1.100; o pin anterior (1.99) não
+  agregava valor e forçaria duas toolchains no mesmo repositório.
+- **Alternativas:** manter 1.99 (rejeitada: diverge do ambiente); seguir `stable` (rejeitada:
+  reprodutibilidade de diagnóstico).
+- **Consequências:** CI instala 1.100; MSRV continua testada em job separado; a lint `msrv` do clippy
+  continua em 1.92.
+- **Revisitar:** se a 1.100 deixar de ser a toolchain do ambiente de desenvolvimento.
+
+## D36 — Serialização numérica e escala tipográfica
+
+- **Status:** aceita.
+- **Decisão:** comprimentos e números são inteiros em centésimos; a fração é impressa com uma ou
+  duas casas e zeros à direita removidos (`1.25rem`, `1.2rem`, `1rem`). Zero não tem unidade fora de
+  `calc` e tem unidade dentro. Duração é `u32` milissegundos impressa em segundos. Valores como
+  `0.875rem`, que não cabem em centésimos, moram em tokens (`--auy-font-sm`), não em `float`.
+- **Contexto:** `float` transcendental e notação científica mudam bytes entre plataformas e
+  desestabilizam o `ETag`.
+- **Alternativas:** `f32`/`f64` na API (rejeitada); arredondar a escala para `0.88rem` (rejeitada:
+  muda o valor).
+- **Consequências:** `Length<U>` é `i32` em centésimos; a escala tipográfica da spec gera tokens;
+  teste de serialização cobre zero, inteiro, uma e duas casas.
+- **Revisitar:** se uma propriedade exigir mais de duas casas decimais.
+
+## D37 — Indentação de blocos aninhados
+
+- **Status:** aceita.
+- **Decisão:** regras dentro de `@media` (baseline `a11y` e camada `print`) têm o seletor
+  indentado por 2 espaços e as declarações por 4; o fechamento do seletor usa 2 espaços. Fora de
+  `@media`, seletor começa na coluna 1 e declarações usam 2 espaços.
+- **Contexto:** a regra “uma declaração por linha, indentação de 2 espaços” não dizia como tratar
+  aninhamento; sem isso, dois editores podem produzir bytes diferentes para a mesma folha.
+- **Alternativas:** manter tudo na coluna 1 (rejeitada: ilegível); indentação variável por tipo de
+  at-rule (rejeitada: quebra determinismo).
+- **Consequências:** emissor recebe um nível de indentação; golden cobre `@media` de baseline e
+  de `print`.
+- **Revisitar:** se um at-rule aninhado exigir mais de um nível.
+
+## D38 — Macros como features explícitas
+
+- **Status:** aceita.
+- **Decisão:** `css!`, `palette!`, `classes!` e `tw!` são reexportados por `css-auy` sob as
+  features `macros` e `tailwind` (`tailwind` implica `macros`). O default continua sem
+  dependências: builder, tokens, emissor e baseline funcionam sem `proc-macro`; `document`
+  implica `audit`.
+- **Contexto:** D2 exige o crate `css-auy-macros`, mas a promessa de árvore normal sem
+  dependências (M0/MSRV e CI) continua valendo. Uma feature explícita mantém as duas coisas
+  verdadeiras: a conveniência existe e o caminho padrão não puxa `proc-macro2`/`quote`.
+- **Alternativas:** macros sempre ativas (quebra a árvore limpa); macros só no crate de macros
+  (aumenta atrito e contradiz D2); `build.rs` (proibido).
+- **Consequências:** o portal de exemplo habilita `macros`/`tailwind`; a documentação de
+  features passa a ser parte do contrato; `trybuild` roda com as features correspondentes.
+- **Revisitar:** se a árvore normal puder incluir `proc-macro` sem custo e sem quebrar o
+  consumidor `no_std`.
+
+## D39 — Alcance da revisão de flexibilidade (2026-12-11)
+
+- **Status:** aceita.
+- **Decisão:** fechar agora os desvios que impedem o consumidor de compor valores sem sair da API
+  (`Expr<T>` em regra de `calc`, `LayerOrder::with_layer` antes de `a11y`, validação de `TextPair`
+  contra o token emitido e de `Syntax` contra a propriedade), acrescentar propriedades determinísticas
+  e uma suíte e2e com quatro consumidores reais: `html-auy`, `askama`, nem um, e `tw!` junto com
+  `css!` no mesmo escopo. `askama` entra **somente** como dependência de exemplo standalone; a árvore
+  normal do `css-auy` continua `no_std + alloc`.
+- **Contexto:** a auditoria de `07-flexibilidade-e-rigor` mostrou que parte da álgebra existia fora da
+  folha e que garantias prometidas por tipo não eram verificadas no emissor. A revisão não pode
+  trocar essas invariantes por listas fechadas nem transformar regra de pintura em tipo.
+- **Alternativas:** adiar tudo para a spec aberta (rejeitada: o custo da spec não é pré-requisito
+  para compor valores); abrir `Var` genérico e `raw!` agora (rejeitados: quebra de API e do artefato
+  único sem necessidade); usar `|safe` no template Askama (rejeitado: o CSS auditado já vem de
+  `StaticSheet`, a segurança é explícita no wrapper do lado Rust).
+- **Consequências:** `calc_rule` é uma forma nova de declarar comprimento sem aumentar o
+  vocabulário; o emissor passa a rejeitar token de cor com `TextPair` divergente e token de sintaxe
+  incompatível; o exemplo e2e é construído em CI com e sem features, provando a árvore limpa.
+- **Adiados com gatilho explícito (não são bugs):** `css_literal!` (D10: quando a fuga para
+  `app.css` dominar três páginas ou o consumidor pedir gramática CSS-like), `Var<T>` genérico (o
+  mesmo resultado é obtido validando `Syntax` no emissor; só vale uma quebra de API se a checagem
+  em compilação valer o custo), `mix`/`alpha` de cor (quando a paleta precisar derivar cores),
+  trait extensível de regra de auditoria (D11: quando o vocabulário do consumidor abrir), `Span`
+  em todos os diagnósticos (quando um erro normativo for ambíguo na prática) e crate de design
+  system separado (quando houver mais de um application consumer). `raw!` continua como em D8.
+- **Revisitar:** se a suíte e2e revelar que algum cenário exige listar manualmente o que o tipo
+  deveria provar, ou se o custo de compilação das macros passar a dominar o CI.

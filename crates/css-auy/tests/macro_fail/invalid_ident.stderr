@@ -1,0 +1,11 @@
+error: nome de camada inválido: `bad;`
+ --> tests/macro_fail/invalid_ident.rs:4:13
+  |
+4 |       let _ = css! {
+  |  _____________^
+5 | |         layers [tokens, "bad;", a11y];
+6 | |         base { body { line-height: 1.5; } }
+7 | |     };
+  | |_____^
+  |
+  = note: this error originates in the macro `css` (in Nightly builds, run with -Z macro-backtrace for more info)

@@ -1,0 +1,16 @@
+[workspace]
+
+[package]
+name = "portal"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.92"
+publish = false
+
+[dependencies]
+css-auy = { path = "../../crates/css-auy", features = ["macros", "tailwind", "document"] }
+html-auy = { path = "../../../html-auy/crates/html-auy" }
+
+[features]
+default = ["document"]
+document = []

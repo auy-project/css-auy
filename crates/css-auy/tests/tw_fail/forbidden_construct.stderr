@@ -1,0 +1,7 @@
+error: `w-[4px]` (bytes 0..7): valor arbitrário `[...]` é proibido pela política; `transition-all` (bytes 8..22): `transition-all` é proibido pela política
+ --> tests/tw_fail/forbidden_construct.rs:4:13
+  |
+4 |     let _ = tw!("w-[4px] transition-all");
+  |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: this error originates in the macro `tw` (in Nightly builds, run with -Z macro-backtrace for more info)

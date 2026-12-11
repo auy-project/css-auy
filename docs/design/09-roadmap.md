@@ -58,7 +58,7 @@ pode rodar em paralelo com M2 depois de M0.
 - **Contrato**: ordem de camadas, conjunto de propriedades, forma canônica dos bytes e semântica de
   `TextPair` são contrato. Mudança de forma canônica é **minor** com nota de changelog (muda `ETag`);
   remoção de propriedade ou tipo é **major**; adição é **minor**.
-- MSRV 1.92, edition 2024, pin 1.99.
+- MSRV 1.92, edition 2024, pin 1.100 (D35).
 - Sem `build.rs`, sem `unsafe`, sem dependência no caminho normal.
 - Licença do seed: Apache-2.0. Paridade com `html-auy` (MIT OR Apache-2.0) é decisão aberta antes do
   primeiro release.
