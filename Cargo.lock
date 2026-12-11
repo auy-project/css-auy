@@ -139,6 +139,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "css-auy-repo"
+version = "0.1.0"
+dependencies = [
+ "css-auy",
+]
+
+[[package]]
 name = "cssparser"
 version = "0.38.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"

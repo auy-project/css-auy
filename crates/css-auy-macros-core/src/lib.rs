@@ -49,6 +49,43 @@ pub enum ParseError {
     InvalidChar,
 }
 
+impl ParseError {
+    /// Código observável do erro, estável entre compilações.
+    pub const fn code(self) -> &'static str {
+        match self {
+            Self::Empty => "css_auy_macros.ident.empty",
+            Self::InvalidStart => "css_auy_macros.ident.invalid_start",
+            Self::ReservedPrefix => "css_auy_macros.ident.reserved_prefix",
+            Self::InvalidChar => "css_auy_macros.ident.invalid_char",
+        }
+    }
+
+    /// Mensagem legível, sem repetir o identificador recebido.
+    pub const fn message(self) -> &'static str {
+        match self {
+            Self::Empty => "identificador CSS vazio",
+            Self::InvalidStart => "identificador CSS deve começar com letra ou `_`",
+            Self::ReservedPrefix => "`--` é reservado para custom properties",
+            Self::InvalidChar => "identificador CSS aceita apenas `[-_a-zA-Z0-9]`",
+        }
+    }
+
+    /// Comando que reproduz a falha; existe no workspace.
+    pub const fn reproduce(self) -> &'static str {
+        "cargo test -p css-auy-macros-core --locked"
+    }
+
+    /// Próximo passo, sem repetir valor sensível.
+    pub const fn hint(self) -> &'static str {
+        "Use `CssIdent::new` com letra ou `_` inicial e apenas `[-_a-zA-Z0-9]`."
+    }
+
+    /// Falha de sintaxe não é repetível sem edição.
+    pub const fn retryable(self) -> bool {
+        false
+    }
+}
+
 fn valid_start(byte: u8) -> bool {
     byte.is_ascii_alphabetic() || byte == b'_'
 }
@@ -120,5 +157,15 @@ mod tests {
         assert_eq!(validate_name("1bad"), Err(ParseError::InvalidStart));
         let emitted = emit_ident(&ident("tokens"));
         assert!(emitted.is_ok());
+    }
+
+    #[test]
+    fn structured_error_contract_is_actionable_and_silent() {
+        let error = ParseError::InvalidChar;
+        assert_ne!(error.code(), "");
+        assert!(!error.message().contains('@'));
+        assert!(error.reproduce().starts_with("cargo test"));
+        assert_ne!(error.hint(), "");
+        assert!(!error.retryable());
     }
 }

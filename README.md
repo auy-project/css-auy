@@ -119,3 +119,31 @@ estáveis do auditor de arquivo.
   `audit`/`document` podem exigir `std` por causa dos parsers; a árvore normal não.
 - Licença: Apache-2.0 no seed atual. A paridade com o `html-auy` (MIT OR Apache-2.0) é uma decisão
   aberta a resolver antes do primeiro release.
+
+## Camada AIOA (aditiva)
+
+O repositório agora expõe um único caminho de trabalho segundo a tese AIOA:
+
+```bash
+./run.sh gen --check          # derivados byte-idênticos, sem escrita
+./run.sh ctx module=css-auy --brief
+./run.sh verify --all --strict
+./run.sh measure
+```
+
+Cada crate publicado tem `MODULE.md` com dono, token, papéis, comandos e invariantes.
+O `repo` gera `index.json` e `golden/<módulo>/<verbo>.json` com sidecar de oito chaves,
+roda 14 gates de base na ordem fixa mais `secrets.absent`, `semantic.contract`,
+`semantic.exhaustive` e `evidence.semantic`, e devolve erro estruturado com `code`,
+`message`, `reproduce`, `hint` e `retryable`. `stdout` é dado; `stderr` é log.
+
+`crates/css-auy/src/semantic.rs` acrescenta `SemanticNode` com `id`, `name`, `nature`,
+`value` e `lang`, enums fechados e projeções `semantic`, `json`, `summary`, `cli` e
+`voice`. Não existe projeção `a11y`: a camada CSS chamada `a11y` continua sendo uma
+camada de cascata emitida por último, não um modo acessível paralelo. Nenhuma assinatura
+pública de CSS mudou e a árvore normal continua `no_std + alloc`.
+
+O mapa completo, as três perguntas (custo, exclusão, autoridade), os limites não
+provados com dono e próximo comando, e as decisões ligadas ao diff estão em
+[`docs/design/12-aioa.md`](docs/design/12-aioa.md) e
+[`decisions/`](decisions/). Teste verde fora de `repo verify` é informação, não pronto.

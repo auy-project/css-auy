@@ -48,6 +48,7 @@ pub mod expr;
 pub mod ident;
 pub mod layer;
 pub mod length;
+pub mod semantic;
 pub mod sheet;
 pub mod spec;
 pub mod token;
@@ -70,7 +71,7 @@ pub use document::{
     RuleId as DocumentRuleId,
 };
 pub use element::Element;
-pub use error::{IdentError, LayerOrderError};
+pub use error::{IdentError, LayerOrderError, StructuredError};
 pub use expr::{CalcValue, Expr};
 pub use ident::{Class, CssIdent, TokenName};
 pub use layer::{LayerId, LayerOrder};
@@ -89,6 +90,10 @@ pub use tw::TwClass;
 
 #[cfg(feature = "macros")]
 pub use css_auy_macros::{classes, css, css_static, palette};
+pub use semantic::{
+    Alternative, Nature, OPERATIONS, Operation, PROJECTORS, ProjectionKind, SemanticError,
+    SemanticNode, Status, find_operation, project,
+};
 pub use static_sheet::StaticSheet;
 pub use value::{
     AlignItems, Display, Duration, FlexWrap, JustifyContent, Ratio, Scalar, State, TextAlign,

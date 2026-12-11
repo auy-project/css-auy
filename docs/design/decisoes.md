@@ -464,3 +464,78 @@ Formato: **D**ecisão, **C**ontexto, **A**lternativas, **C**onsequências, **R**
   system separado (quando houver mais de um application consumer). `raw!` continua como em D8.
 - **Revisitar:** se a suíte e2e revelar que algum cenário exige listar manualmente o que o tipo
   deveria provar, ou se o custo de compilação das macros passar a dominar o CI.
+
+## D40 — Camada de governança AIOA aditiva (2026-12-11)
+
+- **Status:** aceita.
+- **Decisão:** acrescentar `MODULE.md` por crate publicado, CLI `repo`, `index.json`, golden
+  com sidecar e ADRs em `decisions/AIOA-*.md`, sem reescrever o emissor nem renomear a API.
+- **Contexto:** o repositório já provava determinismo e acessibilidade estrutural, mas não
+  tinha dono/token por unidade, pacote de contexto orçado nem único sinal de pronto. ADR
+  completa: [`decisions/AIOA-01.md`](../../decisions/AIOA-01.md).
+- **Alternativas:** reorganizar os crates em papéis AIOA literais e renomear a API
+  (rejeitada: quebra 19.511 linhas de golden, `trybuild` e e2e sem reduzir erro).
+- **Consequências:** três manifestos passam a fazer parte do contrato de mudança; a tese
+  AIOA governa processo, `docs/design/` continua governando o domínio CSS.
+- **Revisitar:** se `ctx --brief` estourar o orçamento em dois lotes ou o agente precisar
+  de mais de cinco arquivos para responder as oito perguntas.
+
+## D41 — `SemanticNode` aditivo, sem projeção `a11y`
+
+- **Status:** aceita.
+- **Decisão:** `semantic.rs` publica `SemanticNode`, enums fechados, projeções
+  `semantic/json/summary/cli/voice` e registro de operações; `a11y` permanece camada CSS.
+- **Contexto:** a tese exige nome, natureza, valor, idioma, estado e alternativa no contrato,
+  não no adaptador. ADR completa: [`decisions/AIOA-02.md`](../../decisions/AIOA-02.md).
+- **Alternativas:** criar `a11y.capabilities` e projeção paralela (rejeitado: duas verdades
+  e proibição explícita da tese); transformar pintura em tipo (rejeitado: D3).
+- **Consequências:** nova superfície pública aditiva, `no_std + alloc` preservado; nenhuma
+  assinatura existente muda.
+- **Revisitar:** quando amostragem com tecnologia assistiva mostrar divergência entre as
+  projeções; a divergência volta ao contrato e ao golden no mesmo diff.
+
+## D42 — `repo` como único caminho de pronto
+
+- **Status:** aceita.
+- **Decisão:** `tools/repo` implementa as sete superfícies canônicas e `verify` acumula
+  14 gates de base mais `secrets.absent`; `run.sh` é a única porta de shell.
+- **Contexto:** a CI tinha 20 comandos esparcidos, nenhum envelope, nenhum sidecar e
+  nenhum teste de remoção de gate. ADR completa:
+  [`decisions/AIOA-03.md`](../../decisions/AIOA-03.md).
+- **Alternativas:** manter apenas a CI atual e documentar a ordem (rejeitada: não produz
+  erro acionável nem impede edição manual de derivado).
+- **Consequências:** novo binário no workspace; `verify --strict` passa a ser o sinal de
+  pronto em `AGENTS.md` e na CI; os comandos antigos continuam como prova de domínio.
+- **Revisitar:** se um gate desligado não mudar diff, erro, custo ou uso, ele sai da matriz
+  com ADR ligada ao diff.
+
+## D43 — Projeções e erros com uma única verdade
+
+- **Status:** aceita.
+- **Decisão:** `repo` importa `css_auy::semantic` e deriva `run`, `demo` e golden de
+  `SemanticNode`, `OPERATIONS`, `PROJECTORS` e `project()`. `Nature::Action` passa a
+  descrever operações; `--projection <kind>` e `--projection=<kind>` são equivalentes.
+  Mensagens convertidas para `StructuredError`/`SemanticError` não repetem o valor
+  rejeitado, e `retryable` é declarado pelo chamador.
+- **Contexto:** auditoria AIOA encontrou `format!` duplicado no CLI, `trace` aceito sem
+  projetor e conversão de erro que ecoava identificadores. ADR completa:
+  [`decisions/AIOA-04.md`](../../decisions/AIOA-04.md).
+- **Alternativas:** manter os `format!` do CLI e o alias `trace` (rejeitado: duas verdades
+  e projeção sem contrato).
+- **Consequências:** saída das projeções de operação muda de `text` para `action`, coberta
+  por golden e `tests/aioa.rs`. Nenhuma assinatura de CSS muda.
+- **Revisitar:** surgir superfície que não possa derivar de `SemanticNode`.
+
+## D44 — Gates executáveis e medição honesta
+
+- **Status:** aceita.
+- **Decisão:** `verify` executa testes reais nos gates `commands.live`,
+  `errors.structured`, `dispatch.fail_loud`, `semantic.contract` e `semantic.exhaustive`;
+  compara derivados byte a byte e lê o diff para ADRs. `measure` executa quatro lotes de
+  teste. `run.sh golden/demo` emitem só dado. `commands.test` usa a árvore local.
+- **Contexto:** a primeira camada AIOA tinha gates por varredura de string e `tests:1`
+  sintético. ADR completa: [`decisions/AIOA-05.md`](../../decisions/AIOA-05.md).
+- **Alternativas:** manter varredura e números fixos (rejeitado: gate removido passaria).
+- **Consequências:** `verify --all --strict` fica mais lento; golden editado à mão falha.
+  `document`/`--all-features` fica fora do pronto até `html-auy` externo compilar.
+- **Revisitar:** um gate custar mais que o erro que evita, ou `html-auy` voltar a compilar.

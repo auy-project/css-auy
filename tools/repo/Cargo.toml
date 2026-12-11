@@ -1,0 +1,16 @@
+[package]
+name = "css-auy-repo"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+description = "Caminho unico AIOA para gerar, indexar, contextar, testar e verificar o css-auy."
+
+[[bin]]
+name = "repo"
+path = "src/main.rs"
+[dependencies]
+css-auy = { path = "../../crates/css-auy" }
+[lints]

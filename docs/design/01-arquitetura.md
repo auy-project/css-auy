@@ -85,7 +85,7 @@ css-auy ──(document)──▶ html-auy + audit
 html-auy ──✗──▶ css-auy
 ```
 
-- `document` habilita `audit::document(&StyleSheet, &str)` e o blanket impl de `ClassToken`.
+- `document` habilita `audit::document(&StyleSheet, &str)` e o impl direto de `ClassToken` em `TwClass`; não há blanket impl (D24).
 - `html-auy` não reexporta nada de `css-auy`; `css-auy` não altera a árvore normal do `html-auy`.
 - A ordem de assets é do consumidor: `Asset::style("/assets/app.css")` para a folha tipada e
   `Asset::style("/assets/tw.css")` para Tailwind, na ordem declarada.

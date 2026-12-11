@@ -22,6 +22,7 @@ com gatilho estão em [`07-flexibilidade-e-rigor`](07-flexibilidade-e-rigor.md) 
 | 09 | [roadmap](09-roadmap.md) | marcos, riscos, estabilidade |
 | 10 | [integrações](10-integracoes.md) | html-auy, sniff, consumidor |
 | 11 | [skills](11-skills.md) | inventário, conflitos e governança das skills do projeto |
+| 12 | [AIOA no css-auy](12-aioa.md) | camada aditiva de contexto, gates, semântica e proveniência |
 | — | [decisões](decisoes.md) | registro D1… com alternativas e gatilhos de revisão |
 
 A ordem recomendada é a da tabela. `decisoes.md` é consultado sempre que um documento afirma algo

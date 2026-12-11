@@ -8,7 +8,7 @@
 ```text
 gate de browser (sniff)                  ← contrato de integração, fora do repo
 audit document (folha × documento)       ← coerência
-golden byte-exact (insta)                ← o artefato
+golden byte-exact (include_str! + assert_eq!)          ← o artefato
 property / fuzz (scanner, ordem)         ← invariantes
 trybuild + const assert                 ← a promessa de compilação
 ```
@@ -66,9 +66,13 @@ python3 tools/check_links.py
 python3 -m unittest discover -s tools/tests
 cargo +1.92 test --workspace --lib --locked
 
-python3 tools/gen_tw_spec.py --check
-python3 tools/validate_tw_spec.py
+
+# Caminho único AIOA
+./run.sh gen --check
+./run.sh verify --all --strict
+./run.sh measure
 python3 tools/gen_oklch_vectors.py --check
+python3 tools/validate_tw_spec.py
 cargo check --manifest-path fuzz/Cargo.toml
 cargo check --manifest-path examples/portal/Cargo.toml
 cargo test --manifest-path examples/e2e/Cargo.toml

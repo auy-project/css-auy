@@ -22,6 +22,27 @@ rotas, sessão, headers, locale, design e gates de navegador.
 Se a documentação e o código divergirem, a documentação vence até que a divergência seja resolvida
 por uma decisão registrada.
 
+## Camada AIOA (aditiva)
+
+A tese AIOA em `../AIOA-thesis/tese/` e a skill `SKILL.md` daquele repositório governam
+**forma de trabalho, contexto e verificação**. `docs/design/` continua sendo a fonte de
+verdade do domínio CSS; quando as duas camadas conflitam, a decisão registrada em
+`decisions/AIOA-*.md` diz qual vence. Nenhuma regra de pintura sobe para tipo por causa
+da tese, e nenhuma projeção `a11y` é criada: `a11y` é camada de cascata.
+
+- Um dono, um token e uma fronteira por crate publicado, declarados em `crates/*/MODULE.md`.
+- `./run.sh` é o único caminho de `gen|index|ctx|test|verify|run|replay|measure|demo|golden`.
+- `repo verify module=<id> --strict` é o único sinal de pronto; teste verde fora dele é informação.
+- `index.json` e `golden/**` são derivados de `repo gen`; nunca editar à mão.
+- Toda decisão que abre costura, muda contrato ou cria gate entra em `decisions/<id>.md`
+  no mesmo diff, com gatilho medível, população afetada, alternativa real, escolha,
+  consequência e gatilho de reavaliação.
+- As três perguntas (custo, exclusão, autoridade) são respondidas no diff, nunca só no
+  relatório final. Segurança não é campo `security.*`: é a condição que impede o caminho
+  barato de ser inseguro.
+
+Leia `docs/design/12-aioa.md` para o mapa entre as duas camadas e os limites não provados.
+
 ## Fronteiras que não se invertem
 
 ```text
@@ -80,10 +101,10 @@ A ordem de garantia é: tipo/ausência de API → primitivo → macro → `audit
 
 ```bash
 cargo fmt --all -- --check
-cargo clippy --workspace --all-targets --all-features -- -D warnings
+cargo clippy --workspace --all-targets --locked -- -D warnings
 cargo test --workspace --locked
 cargo test -p css-auy --features audit --locked
-cargo test -p css-auy --features document --locked
+# `document` depende de ../html-auy (externo); veja decisions/AIOA-05.md
 cargo test -p css-auy --features tailwind --locked
 RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps
 python3 tools/gen_css_spec.py --check
@@ -91,6 +112,11 @@ python3 tools/validate_css_spec.py
 python3 tools/check_links.py
 python3 -m unittest discover -s tools/tests
 cargo +1.92 test --workspace --lib --locked
+
+# Caminho único AIOA (gera, indexa, contexta, prova e mede)
+./run.sh gen --check
+./run.sh verify --all --strict
+./run.sh measure
 ```
 
 Mudança de dependência ou supply chain: `cargo deny check`, `cargo audit`, `cargo machete`,

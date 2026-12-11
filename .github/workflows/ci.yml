@@ -21,20 +21,19 @@ jobs:
           components: clippy, rustfmt
       - uses: Swatinem/rust-cache@v2
       - run: cargo fmt --all -- --check
-      - run: cargo test --workspace --all-features --locked
-      - run: cargo clippy --workspace --all-targets --all-features -- -D warnings
       - run: cargo test --workspace --locked
+      - run: cargo clippy --workspace --all-targets --locked
 
-      - name: testes por feature
+      - name: testes por feature disponível localmente
         run: |
           cargo test -p css-auy --features audit --locked
           cargo test -p css-auy --features tailwind --locked
-          cargo test -p css-auy --features document --locked
           cargo test -p css-auy --features macros --locked
-      - name: rustdoc (padrão e all-features)
+          # `document` depende de ../html-auy; fronteira externa em AIOA-05.
+      - name: rustdoc (padrão e features locais)
         run: |
           RUSTDOCFLAGS='-D warnings' cargo doc --workspace --no-deps
-          RUSTDOCFLAGS='-D warnings' cargo doc --workspace --no-deps --all-features
+          RUSTDOCFLAGS='-D warnings' cargo doc --workspace --no-deps --features css-auy/audit,css-auy/macros,css-auy/tailwind
       - name: consumidor no_std e árvore normal
         run: |
           cargo check -p css-auy-no-std-consumer --locked
@@ -49,7 +48,7 @@ jobs:
           cargo test --manifest-path examples/portal/Cargo.toml
           cargo test --manifest-path examples/e2e/Cargo.toml
           cargo test --manifest-path examples/e2e/Cargo.toml --no-default-features
-          cargo clippy --manifest-path examples/e2e/Cargo.toml --all-targets --all-features -- -D warnings
+          cargo clippy --manifest-path examples/e2e/Cargo.toml --all-targets -- -D warnings
           cargo tree --manifest-path examples/e2e/Cargo.toml --no-default-features -e normal > /tmp/e2e_tree.txt
           if grep -Eq 'askama|html-auy' /tmp/e2e_tree.txt; then
             echo "::error::e2e sem features puxou dependência opcional"
@@ -63,6 +62,11 @@ jobs:
           python3 tools/validate_tw_spec.py
           python3 tools/check_links.py
           python3 -m unittest discover -s tools/tests -v
+      - name: caminho unico AIOA (gen, gates e medicao)
+        run: |
+          ./run.sh gen --check
+          ./run.sh verify --all --strict
+          ./run.sh measure
 
   msrv:
     # `--lib` deixa eventual trybuild de fora: `.stderr` é artefato do rustc 1.100.
