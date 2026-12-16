@@ -122,6 +122,9 @@ large_stack_arrays = "deny"
 large_stack_frames = "warn"
 large_futures = "warn"
 
+
+[workspace.lints.cargo]
+unused_dependencies = "deny"
 [profile.release]
 overflow-checks = true
 lto = "fat"

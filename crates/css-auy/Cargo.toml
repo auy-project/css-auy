@@ -26,6 +26,11 @@ markup5ever_rcdom = { workspace = true, optional = true }
 [dev-dependencies]
 trybuild = { workspace = true }
 proptest = "1.12"
+criterion = { version = "0.8", default-features = false, features = ["cargo_bench_support"] }
+
+[[bench]]
+name = "render"
+harness = false
 
 [features]
 default = []
