@@ -120,8 +120,8 @@ estáveis do auditor de arquivo.
 - Rust edition 2024, MSRV 1.92; toolchain de desenvolvimento pinada em 1.100 (D35).
 - `no_std` + `alloc` no crate público; `audit`, `document` e `tailwind` são features opcionais.
   `audit`/`document` podem exigir `std` por causa dos parsers; a árvore normal não.
-- Licença: Apache-2.0 no seed atual. A paridade com o `html-auy` (MIT OR Apache-2.0) é uma decisão
-  aberta a resolver antes do primeiro release.
+- Licença: `MIT OR Apache-2.0` (dual), com textos em [`LICENSE-MIT`](LICENSE-MIT) e
+  [`LICENSE-APACHE`](LICENSE-APACHE).
 
 ## Camada AIOA (aditiva)
 

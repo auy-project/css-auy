@@ -60,8 +60,7 @@ pode rodar em paralelo com M2 depois de M0.
   remoção de propriedade ou tipo é **major**; adição é **minor**.
 - MSRV 1.92, edition 2024, pin 1.100 (D35).
 - Sem `build.rs`, sem `unsafe`, sem dependência no caminho normal.
-- Licença do seed: Apache-2.0. Paridade com `html-auy` (MIT OR Apache-2.0) é decisão aberta antes do
-  primeiro release.
+- Licença: `MIT OR Apache-2.0` (D14 decidida), com `LICENSE-MIT` e `LICENSE-APACHE`.
 
 ## 5. Perguntas abertas (com default proposto)
 
@@ -81,7 +80,7 @@ pode rodar em paralelo com M2 depois de M0.
 | Fonte dos tokens? | um TOML neutro que gera `@theme` e os enums Rust |
 | `raw!` dentro da folha? | não por padrão; CSS do consumidor; `raw!` só com decisão e orçamento |
 | Spec aberta do consumidor? | adiada até consumidor externo |
-| Licença? | alinhar com `html-auy` antes do 0.2.0 |
+| Licença? | `MIT OR Apache-2.0` decidida em D14 |
 
 ## 6. Gatilhos de revisão
 

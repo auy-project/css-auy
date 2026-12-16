@@ -41,3 +41,4 @@ revisar esta decisão com ADR ligada ao diff.
 Escolha: manter `project()` como único projetor e o erro sem eco de valor.
 Divergência: nenhuma nova além da já corrigida entre CLI e biblioteca.
 Prova: `cargo test -p css-auy --test aioa --locked`.
+Licença: D14 decidida por `MIT OR Apache-2.0`; textos em `LICENSE-MIT`/`LICENSE-APACHE`.

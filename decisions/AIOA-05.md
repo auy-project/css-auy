@@ -44,3 +44,4 @@ erro que evita. Nesse caso, trocar o sinal e anexar nova ADR ao mesmo diff.
 Escolha: manter gates medidos e derivados comparados byte a byte.
 Divergência: nenhuma nova; o limite `document` continua ligado ao dono do crate externo.
 Prova: `./run.sh verify module=css-auy --strict`.
+Licença: D14 decidida por `MIT OR Apache-2.0`; textos em `LICENSE-MIT`/`LICENSE-APACHE`.

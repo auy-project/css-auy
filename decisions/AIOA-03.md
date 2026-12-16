@@ -16,3 +16,4 @@ Gatilho de reavaliação: se qualquer gate, desligado por um run isolado, não m
 Escolha: manter `repo` como único caminho de geração, contexto, teste e verificação.
 Divergência: nenhuma nova; a matriz de gates e a ordem fixa não mudam.
 Prova: `cargo test -p css-auy-repo --locked`.
+Licença: D14 decidida por `MIT OR Apache-2.0`; textos em `LICENSE-MIT`/`LICENSE-APACHE`.

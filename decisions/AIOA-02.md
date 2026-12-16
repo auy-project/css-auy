@@ -20,3 +20,4 @@ Prova: `cargo test -p css-auy --test aioa --locked` e `cargo test -p css-auy --l
 Escolha: manter o registro de projeções; nenhuma projeção nova entra no release.
 Divergência: nenhuma nova; a amostragem com tecnologia assistiva continua não executada.
 Prova: `cargo test -p css-auy --test aioa --locked`.
+Licença: D14 decidida por `MIT OR Apache-2.0`; textos em `LICENSE-MIT`/`LICENSE-APACHE`.

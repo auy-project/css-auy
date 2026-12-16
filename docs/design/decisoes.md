@@ -124,14 +124,14 @@ Formato: **D**ecisão, **C**ontexto, **A**lternativas, **C**onsequências, **R**
 - **Consequências:** um gerador a mais; o `@property` e os enums Rust saem da mesma fonte.
 - **Revisitar:** se o Tailwind passar a ter um formato de tokens incompatível com a geração.
 
-## D14 — Licença a alinhar
+## D14 — Licença dual MIT OR Apache-2.0
 
-- **Status:** aberta.
-- **Decisão:** o seed tem Apache-2.0; a paridade com o `html-auy` (MIT OR Apache-2.0) será decidida antes do release `0.2.0`.
+- **Status:** aceita.
+- **Decisão:** adotar `MIT OR Apache-2.0` em todos os crates do `auy`, por paridade com `html-auy`; os textos ficam em `LICENSE-MIT` e `LICENSE-APACHE`.
 - **Contexto:** o ecossistema usa dual; o repositório novo nasceu com Apache-2.0.
-- **Alternativas:** manter Apache-2.0; adotar dual.
+- **Alternativas:** manter Apache-2.0 (rejeitada); adotar dual (escolhida).
 - **Consequências:** afeta arquivos de licença e metadados dos três crates.
-- **Revisitar:** antes do `0.2.0`.
+- **Revisitar:** só com decisão nova registrada; a paridade foi fechada no release `0.2.0`.
 
 ## D15 — Ordem de camadas explícita e configurável
 

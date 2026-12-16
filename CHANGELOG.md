@@ -29,5 +29,5 @@ Primeira versão formal do contrato M0–M5. A API é a mesma linha `0.x`; a int
 ### Limits
 
 - Contraste **pintado** continua no `sniff`/navegador; o crate garante o estrutural.
-- A decisão de licença D14 continua aberta; o crate permanece `Apache-2.0` até decisão registrada.
+- Licença dual `MIT OR Apache-2.0` adotada; textos em `LICENSE-MIT` e `LICENSE-APACHE`.
 - Nenhum crate foi publicado por este changelog.

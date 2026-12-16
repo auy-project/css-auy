@@ -23,7 +23,7 @@ Ele não cria contrato, gate, ADR, licença ou tipo novo. Em conflito, valem os 
 
 ## 2. O que ainda precisa ser LEVANTADO
 
-1. **Licença (A3).** Levantar a paridade entre `Apache-2.0` do `css-auy` e `MIT OR Apache-2.0` do `html-auy`; D14 está aberta e pede decisão antes do `0.2.0` (`README.md:119-121`, `docs/design/decisoes.md:127-134`, `../FRAMEWORK/docs/design/00-rascunho-de-decisoes.md:102`). Levantar os três `Cargo.toml` e os arquivos de licença afetados.
+1. **Licença (A3) decidida.** `MIT OR Apache-2.0` nos três crates, por paridade com `html-auy`; os textos estão em `LICENSE-MIT` e `LICENSE-APACHE` e a decisão em `docs/design/decisoes.md:127-134`. Não há mais bloqueio de licença para o `0.2.0`.
 2. **Fonte neutra de tokens/tema (F4).** Levantar o formato da fonte e o gerador: uma fonte neutra de tokens/tema gerada por ferramenta com marcador, sem `build.rs`, seleção de tema por requisição no root (`../FRAMEWORK/docs/design/00-rascunho-de-decisoes.md:171`). Hoje D13 diz que a fonte é TOML neutro ou `@theme`, com a outra lado gerado, mas o formato segue em discussão (`docs/design/decisoes.md:118-125`, `AGENTS.md:62-64`).
 3. **Fronteira `document`.** Levantar o estado real de `../html-auy` com `--all-features`, porque `commands.test` usa a árvore local que compila e deixa `document` fora do comando declarado (`decisions/AIOA-05.md:25-26`, `32-33`, `docs/design/12-aioa.md:130`).
 4. **Cadeia SRI (D45/AIOA-06).** Levantar onde `auy gen` vai calcular `sha384` sobre `Css::as_str()`, como entrega `Integrity` + `CrossOrigin` ao `html-auy` e o que acontece com a constante de build até o gerador existir (`docs/design/decisoes.md:543-551`, `decisions/AIOA-06.md:4-19`).
@@ -33,7 +33,7 @@ Ele não cria contrato, gate, ADR, licença ou tipo novo. Em conflito, valem os 
 
 ## 3. O que precisa ser INVESTIGADO
 
-- **A3 em aberto:** investigar se adotar `MIT OR Apache-2.0` exige apenas metadados e arquivos de licença ou se muda alguma obrigação dos três crates publicados; a consequência está registrada em `docs/design/decisoes.md:133` e a recomendação do FRAMEWORK é dual por paridade (`../FRAMEWORK/docs/design/00-rascunho-de-decisoes.md:102`).
+- **A3 decidida:** `MIT OR Apache-2.0` cobre metadados e arquivos de licença dos três crates publicados; a consequência está registrada em `docs/design/decisoes.md:133`.
 - **F4 sem `build.rs`:** investigar se um TOML versionado com marcador e gerador pode ser a única fonte para `@property`, enums Rust e Tailwind sem criar segunda verdade (`docs/design/decisoes.md:118-125`, `AGENTS.md:62-64`, `../FRAMEWORK/docs/design/00-rascunho-de-decisoes.md:171`). Regra dura: `build.rs` é proibido (`AGENTS.md:64`).
 - **Fronteira externa:** investigar se `cargo check --workspace --all-targets --all-features --locked` volta a passar quando `../html-auy` compilar, e só então reincorporar `document`/`--all-features` ao comando declarado (`docs/design/12-aioa.md:130`, `decisions/AIOA-05.md:39-41`). Não inverter a seta: `html-auy` nunca depende de `css-auy` (`AGENTS.md:46-55`).
 - **SRI sem dependência:** investigar se o digest fora do crate continua satisfazendo `stylesheet.byte-canonical` e se `auy gen --check` consegue provar `integrity` sem mudar golden, budget ou sidecar (`decisions/AIOA-06.md:9-19`, `docs/design/decisoes.md:549-551`).
@@ -45,7 +45,7 @@ Ele não cria contrato, gate, ADR, licença ou tipo novo. Em conflito, valem os 
 
 | ID | Decisão | Opções | Recomendação (rascunho) | Dono | Gatilho | ADR |
 |---|---|---|---|---|---|---|
-| C1 | Licença (A3) | (a) manter Apache-2.0; (b) adotar MIT OR Apache-2.0; (c) MIT exclusivo | (b), por paridade com `../html-auy/README.md:175-177` e recomendação do FRAMEWORK (`../FRAMEWORK/docs/design/00-rascunho-de-decisoes.md:102`) | mantenedores de `css-auy` com dono do `html-auy` | antes do `0.2.0` (`docs/design/decisoes.md:134`) | fechar D14 com decisão nova em `docs/design/decisoes.md` e ADR no mesmo diff |
+| C1 | Licença (A3) | (a) manter Apache-2.0; (b) adotar MIT OR Apache-2.0; (c) MIT exclusivo | (b), decidida: paridade com `../html-auy` | mantenedores de `css-auy` com dono do `html-auy` | fechada no `0.2.0` (`docs/design/decisoes.md:127-134`) | D14 registrada em `docs/design/decisoes.md` |
 | C2 | Fonte neutra de tokens/tema (F4) | (a) Rust como fonte; (b) TOML versionado gerado em tipos com marcador; (c) `@theme` como fonte única | (b), sem `build.rs`; `@theme` pode ser gerado, não segunda verdade (`docs/design/decisoes.md:118-125`) | mantenedores de `css-auy` + gerador do FRAMEWORK | primeiro tema externo consumido por dois meios, ou drift entre Tailwind e `css-auy` | nova ADR, anexada ao diff que mudar a fonte |
 | C3 | Fronteira `document` | (a) manter feature externa fora de `commands.test`; (b) incluir `--all-features` agora; (c) inverter dependência | (a), até `../html-auy` compilar; (c) é proibida (`AGENTS.md:46-55`) | dono de `../html-auy`, crate externo | `cargo check --workspace --all-targets --all-features --locked` passar no crate externo | AIOA-05 (`decisions/AIOA-05.md:39-41`) pede nova ADR ao trocar o sinal |
 | C4 | Prova de `integrity` | (a) gerador `auy gen` deriva `sha384`; (b) hash dentro do crate; (c) hash do nome como SRI | (a), já decidida em D45/AIOA-06; (b) e (c) rejeitadas (`docs/design/decisoes.md:548`, `decisions/AIOA-06.md:9-10`) | dono do gerador `auy` | gerador existir e `auy gen --check` cobrir `integrity` | D45 + AIOA-06 já registrados; nova ADR só se a origem mudar |
@@ -56,7 +56,7 @@ Ele não cria contrato, gate, ADR, licença ou tipo novo. Em conflito, valem os 
 
 ## 5. Rascunho do que falta para ser membro pleno (contratos pendentes, não código)
 
-- **`contract/license/A3`:** qual a licença dos três crates e dos arquivos de metadados, com a paridade explicitamente decidida antes do `0.2.0` (`docs/design/decisoes.md:127-134`). Não altera API.
+- **`contract/license/A3`:** decidido: `MIT OR Apache-2.0` nos três crates e nos metadados, com `LICENSE-MIT` e `LICENSE-APACHE` (`docs/design/decisoes.md:127-134`). Não altera API.
 - **`contract/tokens/F4`:** fonte única, formato versionado, marcador do gerador, regra de seleção por requisição no root e proibição explícita de `build.rs` (`../FRAMEWORK/docs/design/00-rascunho-de-decisoes.md:171`, `AGENTS.md:62-64`). A fonte é contrato; a tabela gerada é derivado.
 - **`contract/seam/document`:** direção `css-auy → html-auy`, o que a feature `document` promete, o que fica fora de `commands.test`, quem corrige o crate externo e o comando que reincorpora a costura (`AGENTS.md:46-55`, `docs/design/12-aioa.md:130`).
 - **`contract/seam/sri`:** `Css::as_str()` como entrada, `sha384` calculado fora do crate, entrega como `Integrity` + `CrossOrigin`, e o comportamento honesto até `auy gen` existir (`decisions/AIOA-06.md:12-19`).
@@ -98,7 +98,7 @@ Teste de remoção: a prova registrada em `decisions/AIOA-05.md:37` cobre padrã
 ## 7. Limites honestos
 
 - **D45/AIOA-06 já registrados:** a decisão de SRI fora do crate está tomada e não reabre a discussão neste rascunho (`docs/design/decisoes.md:543-551`, `decisions/AIOA-06.md:1-19`). A prova real ainda depende de `auy gen`; até lá, a constante de build pode ficar desatualizada e falhar no navegador, não na compilação (`decisions/AIOA-06.md:16`).
-- **A3 (paridade de licença) em aberto:** `README.md:119-121` e D14 (`docs/design/decisoes.md:127-134`) mantêm Apache-2.0 no seed; a dualidade com `html-auy` é recomendação do FRAMEWORK, não decisão tomada aqui.
+- **A3 (paridade de licença) decidida:** `README.md:119-121` e D14 (`docs/design/decisoes.md:127-134`) registram `MIT OR Apache-2.0`; não há mais pendência de licença para o `0.2.0`.
 - **Fronteira `document`:** depende de `html-auy` externo; `commands.test` usa a árvore local que compila e `document`/`--all-features` ficam fora do pronto (`decisions/AIOA-05.md:25-26`, `32-33`, `docs/design/12-aioa.md:130`). Não há workaround que inverta a dependência (`AGENTS.md:46-55`).
 - **F4:** a fonte neutra de tokens/tema não está fechada; hoje D13 admite TOML neutro ou `@theme` e `AGENTS.md:64` proíbe `build.rs` (`docs/design/decisoes.md:118-125`, `../FRAMEWORK/docs/design/00-rascunho-de-decisoes.md:171`).
 - **Nenhuma regra de pintura promovida a tipo:** `sniff`/navegador continua sendo o gate de pintura; `audit` cobre só o estrutural (`AGENTS.md:57-69`, `87-99`, `docs/design/12-aioa.md:122-127`).

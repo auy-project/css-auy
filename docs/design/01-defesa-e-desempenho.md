@@ -125,8 +125,8 @@ Nenhum gate específico deste crate entra em `verify` por padrão. Valem os gate
 - **Fronteira `document`:** depende de `html-auy` externo; `document`/`--all-features` ficam fora do
   sinal de pronto até o crate externo compilar (`AGENTS.md:107`, `decisions/AIOA-05.md:25-26`,
   `:39-41`). Não há workaround que inverta a seta (`AGENTS.md:46-55`).
-- **A3 (licença)** segue aberta: Apache-2.0 no seed, paridade com `html-auy` recomendada, não
-  decidida (`00-plano-aioa.md:101`).
+- **A3 (licença) decidida:** `MIT OR Apache-2.0` nos três crates, com textos em `LICENSE-MIT` e
+  `LICENSE-APACHE`; a paridade com `html-auy` foi fechada (`docs/design/decisoes.md:127-134`).
 - **Query/URL/GET/formulário/request/headers:** não são superfícies do `css-auy`; este documento
   não atribui ao crate defesa que só o adaptador pode exercer.
 - **`verify < 60 s` e duas execuções verdes** são critério da tese, não medição publicada neste
