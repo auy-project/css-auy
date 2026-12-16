@@ -76,7 +76,7 @@ pode rodar em paralelo com M2 depois de M0.
 | Binário `cssfmt`? | não; a saída é canônica por construção |
 | Ordem de camadas? | `LayerOrder` explícito; default `tokens, reset, base, components, state, utilities, a11y, print` |
 | Features opcionais em `no_std`? | a árvore normal é `no_std`; `audit`/`document` declaram `std` se os parsers exigirem |
-| Onde mora o sha256 para `Integrity`? | no consumidor; o crate não ganha dependência de hash |
+| Onde mora o sha384 para `Integrity`? | no gerador/framework, sobre os bytes canônicos da folha; o crate não ganha dependência de hash |
 | Fonte da allowlist Tailwind? | `spec/tailwind.toml` curada + cruzamento com o `tw.css` no CI |
 | Fonte dos tokens? | um TOML neutro que gera `@theme` e os enums Rust |
 | `raw!` dentro da folha? | não por padrão; CSS do consumidor; `raw!` só com decisão e orçamento |

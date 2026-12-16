@@ -96,8 +96,8 @@ tokens < reset < base < components < state < utilities < tailwind < a11y < print
 
 ```rust
 let assets = [
-    Asset::style("/assets/app.css")?,  // css-auy
-    Asset::style("/assets/tw.css")?,   // Tailwind
+    html_auy::Asset::style("/assets/app.css")?, // folha do consumidor
+    html_auy::Asset::style("/assets/tw.css")?,  // Tailwind do consumidor
 ].into_iter().collect();
 ```
 
@@ -108,7 +108,30 @@ let assets = [
 - Asset com hash: `Cache-Control: public, max-age=31536000, immutable`.
 - `ETag` é do consumidor: `sha256` dos bytes finais, na ordem declarada dos assets. O `css-auy` não
   tem dependência de hash.
+- SRI usa `sha384` dos mesmos bytes canônicos, calculado no gerador e entregue como `Integrity` ao
+  `html-auy`, junto com `CrossOrigin`. A folha não contém digest próprio: bytes canônicos são a
+  pré-condição; o hash é derivado, nunca escrito na folha.
 - `/sw.js` e o manifest continuam sem hash, por razão técnica do `html-auy`.
+
+### 6.1 Ponte com `template-auy`
+
+`template-auy` não emite CSS e não adiciona propriedades de estilo: ele passa `CssIdent`/`TwClass`
+para `html-auy` e declara `AssetKey`. Toda decisão de folha permanece aqui:
+
+- `css.critical` é `html_auy::Asset::style` resolvido no composition root e emitido como um único `<link>` no
+  início de `<head>`; o limite de folhas render-blocking continua o de `06` §4;
+- `StyleSheet::new()` sempre inclui a camada `a11y` por último; `without_a11y()` não existe e a
+  template não pode desligá-la;
+- `:focus-visible`, `prefers-reduced-motion`, `prefers-color-scheme`, `prefers-contrast`,
+  `forced-colors`, zoom 400% e alvo ≥24 px são regras desta camada ou da checklist manual de F8,
+  nunca tipos novos na template;
+- `sha384`/SRI é derivado por `auy gen` sobre os bytes canônicos de `Css::as_str()` e entregue como
+  `Integrity` + `CrossOrigin` ao `html-auy`; a template não calcula digest;
+- uma variante inline de CSS só entra com ADR, medição de LCP/FCP e hash estático em
+  `style-src 'sha256-…'` — nunca por request, nunca com `unsafe-inline`.
+
+Se um token ou regra de estilo novo for necessário para uma view, muda `css-auy`/`spec/css.toml` e
+seu golden; `template-auy` apenas o nomeia como `CssIdent` ou `AssetKey`.
 
 ## 7. Checklist do consumidor
 

@@ -63,6 +63,8 @@ não entram no `StyleSheet`. Ver [`06-tailwind`](docs/design/06-tailwind.md).
 
 O índice e a ordem de leitura estão em [`docs/design/README.md`](docs/design/README.md). O registro
 das decisões está em [`docs/design/decisoes.md`](docs/design/decisoes.md).
+O plano de adesão AIOA é um rascunho, não contrato: [`docs/design/00-plano-aioa.md`](docs/design/00-plano-aioa.md).
+O rascunho de defesa e desempenho está em [`docs/design/01-defesa-e-desempenho.md`](docs/design/01-defesa-e-desempenho.md).
 
 ## Exemplo de projeto
 

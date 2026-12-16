@@ -111,6 +111,7 @@ manifesto é a fonte de verdade da unidade de trabalho AIOA.
 
 - Nova declaração CSS: `spec/css.toml` → gerador → `docs/design/03-api.md` → teste de golden.
 - Nova regra de acessibilidade: só se mapear a critério WCAG; nunca transformar pintura em tipo.
+- Token ou regra pedida por `template-auy`: muda `spec/css.toml` e o golden aqui; a template só passa `CssIdent`/`TwClass` ou `AssetKey`.
 - Nova operação: acrescentar ao registro fechado em `semantic.rs`, ao manifesto e ao golden.
 - Novo erro: usar `StructuredError`, com `reproduce` que exista e dica sem valor sensível.
 - Nova costura além de relógio/id, integração e uma adicional: ADR ligada ao diff antes do código.

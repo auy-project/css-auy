@@ -87,8 +87,8 @@ html-auy ──✗──▶ css-auy
 
 - `document` habilita `audit::document(&StyleSheet, &str)` e o impl direto de `ClassToken` em `TwClass`; não há blanket impl (D24).
 - `html-auy` não reexporta nada de `css-auy`; `css-auy` não altera a árvore normal do `html-auy`.
-- A ordem de assets é do consumidor: `Asset::style("/assets/app.css")` para a folha tipada e
-  `Asset::style("/assets/tw.css")` para Tailwind, na ordem declarada.
+- A ordem de assets é do consumidor: `html_auy::Asset::style("/assets/app.css")` para a folha tipada e
+  `html_auy::Asset::style("/assets/tw.css")` para Tailwind, na ordem declarada.
 - A camada `a11y` deve ser a última na ordem global de camadas, mesmo com duas folhas.
 
 Detalhes em [`10-integracoes`](10-integracoes.md).

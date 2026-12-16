@@ -539,3 +539,13 @@ Formato: **D**ecisão, **C**ontexto, **A**lternativas, **C**onsequências, **R**
 - **Consequências:** `verify --all --strict` fica mais lento; golden editado à mão falha.
   `document`/`--all-features` fica fora do pronto até `html-auy` externo compilar.
 - **Revisitar:** um gate custar mais que o erro que evita, ou `html-auy` voltar a compilar.
+
+## D45 — SRI derivado fora do crate
+
+- **Status:** aceita.
+- **Decisão:** o digest `sha384` de `Css::as_str()` é calculado pelo gerador do framework e entregue ao `html-auy` como `Integrity` + `CrossOrigin`. O `css-auy` continua sem dependência de hash e sem digest nos bytes da folha.
+- **Contexto:** a frente CDN exige SRI verificável em origem cruzada; o hash no nome do asset tem escopo diferente do SRI. A pergunta aberta em `09-roadmap.md` e o contrato em `10-integracoes.md` são fechados por esta decisão.
+- **Alternativas:** calcular sha384 dentro do crate (rejeitada: dependência normal em árvore `no_std` e quebra de `stylesheet.byte-canonical`); confundir hash do nome com `integrity` (rejeitada: o navegador verificaria outro valor).
+- **Consequências:** nenhuma golden, budget ou sidecar muda; o manifesto gerado passa a carregar `integrity` por artefato. A prova é `auy gen --check` mais o teste de emissão do `html-auy`.
+- **Revisitar:** se o gerador deixar de existir ou o consumidor precisar de SRI sem pipeline de build.
+- **ADR de processo:** [`decisions/AIOA-06.md`](../../decisions/AIOA-06.md).
