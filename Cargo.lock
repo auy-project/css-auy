@@ -103,7 +103,7 @@ dependencies = [
 
 [[package]]
 name = "css-auy"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "css-auy-macros",
  "cssparser",
@@ -116,7 +116,7 @@ dependencies = [
 
 [[package]]
 name = "css-auy-macros"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "css-auy-macros-core",
  "proc-macro2",
@@ -125,7 +125,7 @@ dependencies = [
 
 [[package]]
 name = "css-auy-macros-core"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -133,14 +133,14 @@ dependencies = [
 
 [[package]]
 name = "css-auy-no-std-consumer"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "css-auy",
 ]
 
 [[package]]
 name = "css-auy-repo"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "css-auy",
 ]

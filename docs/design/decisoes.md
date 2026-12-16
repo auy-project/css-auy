@@ -127,11 +127,11 @@ Formato: **D**ecisão, **C**ontexto, **A**lternativas, **C**onsequências, **R**
 ## D14 — Licença a alinhar
 
 - **Status:** aberta.
-- **Decisão:** o seed tem Apache-2.0; a paridade com o `html-auy` (MIT OR Apache-2.0) será decidida antes do primeiro release.
+- **Decisão:** o seed tem Apache-2.0; a paridade com o `html-auy` (MIT OR Apache-2.0) será decidida antes do release `0.2.0`.
 - **Contexto:** o ecossistema usa dual; o repositório novo nasceu com Apache-2.0.
 - **Alternativas:** manter Apache-2.0; adotar dual.
 - **Consequências:** afeta arquivos de licença e metadados dos três crates.
-- **Revisitar:** antes do `0.1.0`.
+- **Revisitar:** antes do `0.2.0`.
 
 ## D15 — Ordem de camadas explícita e configurável
 

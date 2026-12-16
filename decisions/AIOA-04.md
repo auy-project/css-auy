@@ -36,3 +36,8 @@ Prova: `cargo test -p css-auy --test aioa --locked` e `./run.sh golden module=cs
 Surgir uma superfície que não possa derivar de `SemanticNode`, ou um erro cuja causa
 só seja compreensível com o valor original — nesse caso, redadir antes de projetar e
 revisar esta decisão com ADR ligada ao diff.
+
+## Revisão de release 0.2.0 (2026-12-16)
+Escolha: manter `project()` como único projetor e o erro sem eco de valor.
+Divergência: nenhuma nova além da já corrigida entre CLI e biblioteca.
+Prova: `cargo test -p css-auy --test aioa --locked`.

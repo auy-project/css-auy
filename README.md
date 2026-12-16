@@ -1,8 +1,9 @@
 # css-auy
 
-> **Status:** implementação de M0–M5 concluída; API em estabilização para `0.1.0`.
+> **Status:** M0–M5 concluídos; contrato formalizado em `0.2.0`.
 > As garantias e proibições em `docs/design/` continuam sendo a fonte de verdade; cada mudança de
 > contrato passa por `docs/design/decisoes.md` antes do código.
+> Notas em [`CHANGELOG.md`](CHANGELOG.md) e checklist em [`docs/release/0.2.0.md`](docs/release/0.2.0.md).
 
 **CSS é um artefato, não um texto.** A folha é construída por tipos que só conseguem expressar
 declarações válidas, a saída é canônica byte a byte, e o que não é decidível estaticamente **não é

@@ -15,3 +15,8 @@ Gatilho de reavaliação: nova população, novo meio ou evidência de amostrage
 Divergência: nenhuma amostragem com tecnologia assistiva foi executada neste repositório; a tese não converte o registro fechado em selo de uso real. A divergência conhecida e corrigida foi a projeção fora do registro (`trace`), ligada a AIOA-04.
 
 Prova: `cargo test -p css-auy --test aioa --locked` e `cargo test -p css-auy --lib --locked semantic::tests`, repetidos pelo gate `semantic.exhaustive` em `./run.sh verify --all --strict`.
+
+## Revisão de release 0.2.0 (2026-12-16)
+Escolha: manter o registro de projeções; nenhuma projeção nova entra no release.
+Divergência: nenhuma nova; a amostragem com tecnologia assistiva continua não executada.
+Prova: `cargo test -p css-auy --test aioa --locked`.

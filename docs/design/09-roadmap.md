@@ -20,7 +20,7 @@
 | **M2** a11y + audit de folha | baseline `a11y`, `StyleSheet::audit`, `audit::file` | 1–2 | `examples/portal.css` (365 linhas à mão) gera ≤ 3 achados, todos corrigíveis; cada item da baseline tem teste de byte | manter só a baseline e adiar `audit::file` |
 | **M3** Tailwind | `spec/tailwind.toml`, `gen_tw_spec.py`, `tw!`, `TwClass`, política | 1 | a matriz `trybuild` inteira passa; zero utility fora da allowlist no código do portal; `audit::file` do `tw.css` com achados justificados e sem crescimento | manter só a política (sem allowlist) e o CSS do consumidor auditado |
 | **M4** macro | `css!`, `palette!`, exaustividade, `trybuild` | 2–3 | portal reescrito com a macro, zero CSS à mão; toda mensagem normativa em `trybuild` lida por alguém que não o autor; macro == builder em bytes | macro vira backlog; o builder já entrega a garantia |
-| **M5** integração | `document`, `ClassToken`, contrato com `sniff` | 1–2 | `audit::document` acha ≥ 3 defeitos reais no portal; doc de integração escrita; nenhum check duplicado com o `sniff` | integração fica fora do 0.1.0 |
+| **M5** integração | `document`, `ClassToken`, contrato com `sniff` | 1–2 | `audit::document` acha ≥ 3 defeitos reais no portal; doc de integração escrita; nenhum check duplicado com o `sniff` | integração fica fora da 0.2.0 |
 
 D26–D34 entram no marco em que o item aparece pela primeira vez: `CssIdent`/`LayerOrder`/`Element` no
 M0; `Expr<T>`/`@property`/`render` no M1; `Print`/baseline no M2; `AuditPolicy` no M3; `classes!` no
@@ -54,7 +54,7 @@ pode rodar em paralelo com M2 depois de M0.
 
 ## 4. Estabilidade e release
 
-- Versão inicial `0.1.0`; três crates publicados em ordem de dependência.
+- Versão vigente `0.2.0`; três crates publicam em ordem de dependência.
 - **Contrato**: ordem de camadas, conjunto de propriedades, forma canônica dos bytes e semântica de
   `TextPair` são contrato. Mudança de forma canônica é **minor** com nota de changelog (muda `ETag`);
   remoção de propriedade ou tipo é **major**; adição é **minor**.
@@ -81,7 +81,7 @@ pode rodar em paralelo com M2 depois de M0.
 | Fonte dos tokens? | um TOML neutro que gera `@theme` e os enums Rust |
 | `raw!` dentro da folha? | não por padrão; CSS do consumidor; `raw!` só com decisão e orçamento |
 | Spec aberta do consumidor? | adiada até consumidor externo |
-| Licença? | alinhar com `html-auy` antes do 0.1.0 |
+| Licença? | alinhar com `html-auy` antes do 0.2.0 |
 
 ## 6. Gatilhos de revisão
 

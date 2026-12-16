@@ -39,3 +39,8 @@ Prova: `./run.sh verify --all --strict` executado duas vezes com saída idêntic
 ## Gatilho de reavaliação
 `html-auy` voltar a compilar com `--all-features`, ou um gate passar a custar mais que o
 erro que evita. Nesse caso, trocar o sinal e anexar nova ADR ao mesmo diff.
+
+## Revisão de release 0.2.0 (2026-12-16)
+Escolha: manter gates medidos e derivados comparados byte a byte.
+Divergência: nenhuma nova; o limite `document` continua ligado ao dono do crate externo.
+Prova: `./run.sh verify module=css-auy --strict`.

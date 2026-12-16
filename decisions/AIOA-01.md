@@ -11,3 +11,8 @@ Escolha: acrescentar `MODULE.md` por crate publicado com `owner`, `token`, `role
 Consequência: três manifestos passam a existir e precisam ser atualizados junto com contrato, teste e gerador. O custo é pago por quem muda o módulo, não por quem o usa. A árvore normal permanece `no_std + alloc`; nenhum golden de CSS muda de byte.
 
 Gatilho de reavaliação: se `repo ctx module=css-auy --brief` ultrapassar 12.288 bytes em dois lotes consecutivos, ou se um agente precisar abrir mais de cinco arquivos para responder as oito perguntas, o manifesto volta ao diff com corte nomeado em `dropped`/`reason`. Comando de prova: `./run.sh ctx module=css-auy --brief`.
+
+## Revisão de release 0.2.0 (2026-12-16)
+Escolha: manter a camada aditiva; nenhum contrato de API muda neste release.
+Divergência: nenhuma nova; o `ctx` continua dentro do orçamento declarado.
+Prova: `./run.sh ctx module=css-auy --brief` e `./run.sh verify module=css-auy --strict`.

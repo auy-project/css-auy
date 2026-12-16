@@ -11,3 +11,8 @@ Escolha: crate `tools/repo` com binário `repo`, sem dependências externas, imp
 Consequência: um novo binário entra no workspace e precisa passar `cargo fmt`, `cargo clippy`, `cargo test` e `cargo doc`. `verify --strict` passou a ser o sinal de pronto em `AGENTS.md` e na CI; os comandos antigos permanecem como prova de domínio, não como segundo caminho de verificação. `ctx --brief` é orçado a 12.288 bytes e declara `included`, `dropped` e `reason`. O custo de geração e verificação é medido por `./run.sh measure`, com `runner: "native"` e `elapsed_ms` cobrindo índice, gates e asserções internas — não a suíte completa da CI.
 
 Gatilho de reavaliação: se qualquer gate, desligado por um run isolado, não mudar diff, erro, custo ou uso, ele sai da matriz com ADR ligada ao diff. Comando de prova: `cargo test -p css-auy-repo --locked` (teste `base_gates_keep_the_canonical_order`) e `./run.sh measure`.
+
+## Revisão de release 0.2.0 (2026-12-16)
+Escolha: manter `repo` como único caminho de geração, contexto, teste e verificação.
+Divergência: nenhuma nova; a matriz de gates e a ordem fixa não mudam.
+Prova: `cargo test -p css-auy-repo --locked`.
