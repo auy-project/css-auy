@@ -2,7 +2,9 @@
 id: css-auy-macros
 token: macro-surface
 name: Superfície de macros
-owner: css-auy-maintainers
+owner: st-all-one
+context:
+  token: css-auy-macros.macro-surface
 summary: Expõe css!, palette!, classes!, css_static! e tw! como ponte fina sobre o core de codegen.
 public:
   contracts:

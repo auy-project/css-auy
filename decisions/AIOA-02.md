@@ -21,3 +21,4 @@ Escolha: manter o registro de projeções; nenhuma projeção nova entra no rele
 Divergência: nenhuma nova; a amostragem com tecnologia assistiva continua não executada.
 Prova: `cargo test -p css-auy --test aioa --locked`.
 Licença: D14 decidida por `MIT OR Apache-2.0`; textos em `LICENSE-MIT`/`LICENSE-APACHE`.
+Diff de toolchain (1.100) + A/B do bench: mantido; prova `cargo bench -p css-auy --bench render --no-run`.

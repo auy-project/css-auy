@@ -2,7 +2,9 @@
 id: css-auy
 token: stylesheet
 name: Folha tipada determinística
-owner: css-auy-maintainers
+owner: st-all-one
+context:
+  token: css-auy.stylesheet
 summary: Constrói CSS como artefato tipado, canônico e com baseline de acessibilidade por construção.
 public:
   contracts:

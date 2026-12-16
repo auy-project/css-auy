@@ -17,3 +17,4 @@ Escolha: manter a camada aditiva; nenhum contrato de API muda neste release.
 Divergência: nenhuma nova; o `ctx` continua dentro do orçamento declarado.
 Prova: `./run.sh ctx module=css-auy --brief` e `./run.sh verify module=css-auy --strict`.
 Licença: D14 decidida por `MIT OR Apache-2.0`; textos em `LICENSE-MIT`/`LICENSE-APACHE`.
+Diff de toolchain (1.100) + A/B do bench: mantido; prova `cargo bench -p css-auy --bench render --no-run`.

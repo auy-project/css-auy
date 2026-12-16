@@ -115,6 +115,7 @@ struct Manifest {
     token: String,
     name: String,
     owner: String,
+    context: String,
     summary: String,
     contracts: Vec<String>,
     operations: Vec<String>,
@@ -419,6 +420,11 @@ fn parse_manifest(root: &Path, path: &Path) -> Result<Manifest, CliError> {
         )
         .with_exit(8)
     })?;
+    let context = yaml
+        .field("context")
+        .and_then(|item| item.text("token"))
+        .unwrap_or_default()
+        .to_string();
     let roles = yaml.field("roles").cloned().unwrap_or(Yaml::Null);
     let commands = yaml.field("commands").cloned().unwrap_or(Yaml::Null);
     let mut invariants = Vec::new();
@@ -454,6 +460,7 @@ fn parse_manifest(root: &Path, path: &Path) -> Result<Manifest, CliError> {
         token: string("token")?,
         name: string("name")?,
         owner: string("owner")?,
+        context,
         summary: string("summary")?,
         contracts: yaml
             .field("public")
@@ -892,7 +899,10 @@ fn index_payload(manifests: &[Manifest]) -> String {
         push_json_escaped(&mut out, &manifest.token);
         out.push_str("\",\"owner\":\"");
         push_json_escaped(&mut out, &manifest.owner);
-        out.push_str("\",\"roles\":{");
+        out.push_str("\",\"context\":{\"token\":\"");
+        push_json_escaped(&mut out, &manifest.context);
+        out.push_str("\"}");
+        out.push_str(",\"roles\":{");
         for (role_position, role) in ["contract", "use_case", "world", "proof"]
             .iter()
             .enumerate()
@@ -2208,6 +2218,7 @@ mod tests {
             token: id.to_string(),
             name: id.to_string(),
             owner: "dono".to_string(),
+            context: String::new(),
             summary: String::new(),
             contracts: Vec::new(),
             operations: vec![operation.to_string()],

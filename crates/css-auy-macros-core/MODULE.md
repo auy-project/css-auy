@@ -2,7 +2,9 @@
 id: css-auy-macros-core
 token: spec-codegen
 name: Spec e codegen
-owner: css-auy-maintainers
+owner: st-all-one
+context:
+  token: css-auy-macros-core.spec-codegen
 summary: Parseia a gramática das macros, valida contra a spec e gera tokens determinísticos sem proc_macro.
 public:
   contracts:
