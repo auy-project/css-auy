@@ -67,6 +67,8 @@ jobs:
     permissions:
       contents: read
     runs-on: ubuntu-latest
+    env:
+      CARGO_RESOLVER_INCOMPATIBLE_PUBLISH_AGE: allow
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@master
