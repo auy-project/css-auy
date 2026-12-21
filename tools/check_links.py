@@ -33,7 +33,7 @@ def slugify(heading: str) -> str:
 
 def markdown_files(root: Path) -> list[Path]:
     files: list[Path] = []
-    for name in ("README.md", "AGENTS.md"):
+    for name in ("README.md", "AGENTS.md", "MODULE.md", "SKILL.md", "llms.txt"):
         path = root / name
         if path.is_file():
             files.append(path)

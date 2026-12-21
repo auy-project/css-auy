@@ -46,7 +46,7 @@ def is_css_ident(value: object) -> bool:
 
 
 def cross_check_path(spec_path: Path = SPEC_PATH) -> Path:
-    """spec/css.toml -> ../html-auy/spec/elements.toml."""
+    """spec/css.toml -> ../html-auy/spec/elements.toml (cross-check opcional local)."""
     return spec_path.parent.parent.parent / "html-auy" / "spec" / "elements.toml"
 
 

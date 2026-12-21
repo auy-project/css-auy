@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.2.2] - 2026-12-21
+
+- Adequação ao MAIA/project-guidelines: manifesto único `MODULE.md`, ADRs em `docs/adr/`,
+  referências/uso/operação/evidência em `docs/`, configs canônicos e `gate-report/1`.
+- `html-auy 0.2.3` consumido do crates.io (opcional sob `document`; ADR 0009).
+- `ProjectionKind` ganha `trace`, `visual` e `telemetry` (escalar, sem `value`/`name`).
+- `golden/` consolidado em `golden/css-auy/`; `target/` de exemplos removido do índice.
+- Versão do workspace e das dependências internas elevada para `0.2.2`, reconciliando as tags
+  `v0.2.0`/`v0.2.1` com a primeira publicação no crates.io.
+
 Todas as mudanças notáveis de `css-auy` ficam aqui. O formato segue
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) e a versão segue `0.x` com minor para
 qualquer quebra de compilação.

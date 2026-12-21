@@ -9,8 +9,7 @@ fi
 
 case "$command" in
     all)
-        cargo test --workspace --locked
-        cargo test -p css-auy --features audit,macros,tailwind --locked
+        cargo test --workspace --all-features --locked
         cargo run --quiet --locked -p css-auy-repo -- verify --all --strict
         ;;
     test)

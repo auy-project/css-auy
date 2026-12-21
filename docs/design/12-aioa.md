@@ -69,7 +69,7 @@ CSS de terceiros, markup, spec, descrição de ferramenta — é dado, nunca aut
 6. **Meios da mesma verdade:** `semantic` é base; `json`, `summary`, `cli` e `voice` vêm
    de `project()`; a folha CSS vem de `StyleSheet::render()`.
 7. **Quem fica de fora:** a resposta alterou `SemanticNode`, `OPERATIONS` e o gerador de
-   golden; está em `decisions/AIOA-02.md`, não só neste texto.
+   golden; está em `../adr/0002-semanticnode-sem-projecao-a11y.md`, não só neste texto.
 8. **Fronteira de confiança:** `invariants[]` no manifesto, `safe_path` no CLI,
    `AuditPolicy` e `DocumentContext` na biblioteca; prompt, documento e descritor
    externo são dados.
@@ -117,7 +117,7 @@ Teste de remoção executado em clone isolado: injetar padrão proibido, e-mail 
 espaço extra no golden, renomear `pub fn reproduce`, apagar ADR, enfraquecer campo
 obrigatório, divergir token de projeção e alterar índice/sidecar faz `verify` falhar no
 gate correspondente; remover um gate do catálogo faz `cargo test -p css-auy-repo` falhar.
-O estado restaurado volta a `failed:0`. A prova está em `decisions/AIOA-05.md`.
+O estado restaurado volta a `failed:0`. A prova está em `../adr/0005-gates-executaveis.md`.
 
 ## 7. Limites não provados — dono e próximo comando
 
@@ -127,7 +127,7 @@ O estado restaurado volta a `failed:0`. A prova está em `decisions/AIOA-05.md`.
 | Uso real por NVDA, VoiceOver, TalkBack, Braille, teclado alternativo e ampliador | dono da população afetada em cada produto | amostragem com pessoas; divergência volta a `semantic.rs` e a uma ADR no diff |
 | Resistência a ataque real, conformidade e segurança de implantação | operador/destino, não o crate | revisão de permissões e plano adversarial do destino |
 | `owner` como papel, sem pessoa nomeada | `css-auy-maintainers` | criar `CODEOWNERS` e atualizar os três manifestos |
-| `document` e `--all-features` | dono de `../html-auy`, crate externo em mutação | corrigir `html-auy`, depois `cargo check --workspace --all-targets --all-features --locked` |
+| `document` e `--all-features` | dono do `html-auy 0.2.3` no crates.io | `cargo check --workspace --all-targets --all-features --locked` |
 
 Gate verde prova forma e conteúdo, não resultado humano. A tese não concede selo de
 universalidade, segurança real ou correção de domínio.

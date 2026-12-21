@@ -1,0 +1,23 @@
+{
+  "schema": "exclusion-evidence/1",
+  "task_id": "css-auy/library-semantic",
+  "layer": "biblioteca",
+  "population": "consumidores da biblioteca (html-auy, template-auy, portal) e audiência final atendida por eles",
+  "assistive_tech": "leitor de tela e navegador pertencem ao consumidor; não medidos nesta sessão",
+  "level": "E0",
+  "success": false,
+  "time_ms": 0,
+  "errors": 0,
+  "assistance_needed": 0,
+  "steps_added": 0,
+  "barrier_codes": ["nao-medido", "camada-biblioteca"],
+  "baseline": {
+    "version": "0.2.2",
+    "success": false
+  },
+  "facilitator": "pendente: facilitador externo não designado",
+  "git_sha": "0000000",
+  "consent_ref": "pendente: consentimento guardado fora do repositório",
+  "status": "not_verified",
+  "notes": "Registro honesto de ausência de amostragem; a biblioteca não tem interface direta e não aprova uso por população."
+}

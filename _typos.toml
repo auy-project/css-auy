@@ -1,0 +1,50 @@
+# Corpus bilíngue: documentação normativa em pt-BR, material de agente em inglês.
+# Termos do domínio e vocabulário português que não devem ser tratados como erros.
+[files]
+# O dicionário do typos é inglês. O corpus normativo em pt-BR (docs/, README, MODULE,
+# AGENTS, tools, repo e comentários Rust) fica fora do dicionário; o material para agente
+# em inglês (SKILL.md, llms*.txt, READMEs de crate) é verificado.
+extend-exclude = [
+  "crates", "deny.toml", "sonar-project.properties", "tools/tests",
+  "target", "Cargo.lock", "fuzz/Cargo.lock", "_ref", "spec/elements.toml",
+  "docs", "README.md", "MODULE.md", "AGENTS.md", "CONTRIBUTING.md", "repo", "tools",
+  "examples", "SKILL.md", "llms.txt", "llms-full.txt", "crates/css-auy/src", "crates/css-auy/tests",
+  "crates/css-auy/benches", "crates/css-auy-macros/src", "crates/css-auy-macros-core/src",
+  "spec", "clippy.toml", "Cargo.toml",
+]
+
+[default]
+locale = "en"
+extend-ignore-identifiers-re = ["^[A-Za-z]+_[a-z].*$"]
+
+[default.extend-words]
+cliente = "cliente"
+vetor = "vetor"
+# Termos técnicos e do projeto
+auy = "auy"
+aioa = "aioa"
+maia = "maia"
+html = "html"
+css = "css"
+wcag = "wcag"
+oklch = "oklch"
+rfc = "rfc"
+utf = "utf"
+srcdoc = "srcdoc"
+srcset = "srcset"
+aria = "aria"
+html5ever = "html5ever"
+markup5ever = "markup5ever"
+rustc = "rustc"
+rustdoc = "rustdoc"
+rustfmt = "rustfmt"
+clippy = "clippy"
+codegen = "codegen"
+noopener = "noopener"
+noreferrer = "noreferrer"
+autocomplete = "autocomplete"
+autofill = "autofill"
+webauthn = "webauthn"
+javascript = "javascript"
+no_std = "no_std"
+ns = "ns"

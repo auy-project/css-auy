@@ -2,6 +2,8 @@
 //! isoladamente e não depende da toolchain de macro.
 
 #![forbid(unsafe_code)]
+#![deny(missing_docs, unreachable_pub)]
+#![cfg_attr(docsrs, feature(doc_cfg))]
 
 #[rustfmt::skip]
 mod table;

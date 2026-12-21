@@ -1129,10 +1129,7 @@ mod tests {
         "#
         .parse()
         .unwrap_or_else(|_| TokenStream::new());
-        let decl = match parse(input) {
-            Ok(decl) => decl,
-            Err(error) => panic!("parse: {error}"),
-        };
+        let decl = parse(input).expect("subset documentado deve parsear");
         let css = render_static(&decl);
         assert!(css.starts_with("@layer tokens, base, components, state, a11y;\n"));
         assert!(css.contains("@property --auy-ink {"));

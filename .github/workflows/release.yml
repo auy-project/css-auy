@@ -1,0 +1,148 @@
+# Release de css-auy: tag v* → verificação → crates.io → GitHub Release.
+# Ordem obrigatória: css-auy-macros-core → css-auy-macros → css-auy.
+# A publicação de css-auy com feature document exige html-auy 0.2.3 no registry.
+name: release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  RUSTFLAGS: -D warnings
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: "1.100"
+          components: clippy, rustfmt
+      - uses: Swatinem/rust-cache@v2
+      - name: tag == versão do workspace
+        shell: bash
+        run: |
+          set -euo pipefail
+          version="$(cargo pkgid -p css-auy | sed 's/.*#//')"
+          test "v${version}" = "${GITHUB_REF_NAME}" || {
+            echo "::error::tag ${GITHUB_REF_NAME} não corresponde à versão ${version}"
+            exit 1
+          }
+      - run: cargo fmt --all -- --check
+      - run: python3 tools/check_file_length.py .
+      - run: cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
+      - run: cargo clippy --workspace --all-targets --no-default-features --locked -- -D warnings
+      - run: cargo test --workspace --locked
+      - run: cargo test --workspace --no-default-features --locked
+      - run: cargo test -p css-auy --all-features --locked
+      - name: rustdoc
+        run: |
+          RUSTDOCFLAGS='-D warnings' cargo doc --workspace --no-deps --all-features --locked
+          RUSTDOCFLAGS='-D warnings' cargo doc --workspace --no-deps --no-default-features --locked
+      - name: derivados, links e evidência
+        run: |
+          python3 tools/gen_css_spec.py --check
+          python3 tools/gen_tw_spec.py --check
+          python3 tools/gen_api.py --check
+          python3 tools/gen_boundaries.py --check
+          python3 tools/check_links.py
+          python3 tools/semantic_evidence.py validate
+          python3 -m unittest discover -s tools/tests
+          ./run.sh verify --self-test
+          ./run.sh verify --all --strict
+      - name: pacote do núcleo
+        run: |
+          cargo package --list -p css-auy-macros-core --locked
+          cargo package -p css-auy-macros-core --locked
+
+  publish:
+    needs: verify
+    environment: crates-io
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: "1.100"
+      - uses: Swatinem/rust-cache@v2
+      - name: publicar css-auy-macros-core
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
+        run: |
+          set -euo pipefail
+          crate=css-auy-macros-core
+          version="$(cargo pkgid -p "$crate" | sed 's/.*#//')"
+          cargo package --list -p "$crate" --locked
+          cargo publish --dry-run -p "$crate" --locked
+          if curl -fsS -A "css-auy-release" \
+            "https://crates.io/api/v1/crates/${crate}/${version}" >/dev/null 2>&1; then
+            echo "${crate} ${version} já está no crates.io; pulando publicação"
+          else
+            cargo publish -p "$crate" --locked
+          fi
+      - name: aguardar css-auy-macros-core
+        shell: bash
+        run: |
+          set -euo pipefail
+          version="$(cargo pkgid -p css-auy-macros-core | sed 's/.*#//')"
+          for _ in $(seq 1 30); do
+            if curl -fsS -A "css-auy-release" \
+              "https://crates.io/api/v1/crates/css-auy-macros-core/${version}" >/dev/null 2>&1; then
+              sleep 10; exit 0
+            fi
+            sleep 10
+          done
+          echo "::error::css-auy-macros-core ${version} não apareceu no índice"
+          exit 1
+      - name: publicar css-auy-macros
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
+        run: |
+          set -euo pipefail
+          crate=css-auy-macros
+          version="$(cargo pkgid -p "$crate" | sed 's/.*#//')"
+          cargo package --list -p "$crate" --locked
+          cargo publish --dry-run -p "$crate" --locked
+          if curl -fsS -A "css-auy-release" \
+            "https://crates.io/api/v1/crates/${crate}/${version}" >/dev/null 2>&1; then
+            echo "${crate} ${version} já está no crates.io; pulando publicação"
+          else
+            cargo publish -p "$crate" --locked
+          fi
+      - name: aguardar css-auy-macros
+        shell: bash
+        run: |
+          set -euo pipefail
+          version="$(cargo pkgid -p css-auy-macros | sed 's/.*#//')"
+          for _ in $(seq 1 30); do
+            if curl -fsS -A "css-auy-release" \
+              "https://crates.io/api/v1/crates/css-auy-macros/${version}" >/dev/null 2>&1; then
+              sleep 10; exit 0
+            fi
+            sleep 10
+          done
+          echo "::error::css-auy-macros ${version} não apareceu no índice"
+          exit 1
+      - name: publicar css-auy
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
+        run: |
+          set -euo pipefail
+          crate=css-auy
+          version="$(cargo pkgid -p "$crate" | sed 's/.*#//')"
+          cargo package --list -p "$crate" --locked
+          cargo publish --dry-run -p "$crate" --locked
+          if curl -fsS -A "css-auy-release" \
+            "https://crates.io/api/v1/crates/${crate}/${version}" >/dev/null 2>&1; then
+            echo "${crate} ${version} já está no crates.io; pulando publicação"
+          else
+            cargo publish -p "$crate" --locked
+          fi

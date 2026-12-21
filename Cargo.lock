@@ -240,7 +240,7 @@ checksum = "460fbee9c2c2f33933d720630a6a0bac33ba7053db5344fac858d4b8952d77d5"
 
 [[package]]
 name = "css-auy"
-version = "0.2.0"
+version = "0.2.2"
 dependencies = [
  "criterion",
  "css-auy-macros",
@@ -254,7 +254,7 @@ dependencies = [
 
 [[package]]
 name = "css-auy-macros"
-version = "0.2.0"
+version = "0.2.2"
 dependencies = [
  "css-auy-macros-core",
  "proc-macro2",
@@ -263,7 +263,7 @@ dependencies = [
 
 [[package]]
 name = "css-auy-macros-core"
-version = "0.2.0"
+version = "0.2.2"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -271,14 +271,14 @@ dependencies = [
 
 [[package]]
 name = "css-auy-no-std-consumer"
-version = "0.2.0"
+version = "0.2.2"
 dependencies = [
  "css-auy",
 ]
 
 [[package]]
 name = "css-auy-repo"
-version = "0.2.0"
+version = "0.2.2"
 dependencies = [
  "css-auy",
 ]
@@ -408,7 +408,9 @@ checksum = "735eaa21a6a5ffb2e84362faaeb90c05ba8e19797ca30428478cb6ea3a4921bc"
 
 [[package]]
 name = "html-auy"
-version = "0.2.0"
+version = "0.2.3"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "157e632d56d9ec474286e29d97a9d76c80f70e6b3618efc3e126efba7a24c9dc"
 dependencies = [
  "html-auy-macros",
  "html5ever",
@@ -417,14 +419,18 @@ dependencies = [
 
 [[package]]
 name = "html-auy-macros"
-version = "0.2.0"
+version = "0.2.3"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "5e931925498b3e0e9308e4998b4db817b3363df0aa5df829a2be2010fb8d0b9d"
 dependencies = [
  "html-auy-macros-core",
 ]
 
 [[package]]
 name = "html-auy-macros-core"
-version = "0.2.0"
+version = "0.2.3"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "a70710f705b3b5810abf4e71bce771371e2dd4bcf616527d6c3c4c56a59773f8"
 dependencies = [
  "proc-macro2",
  "quote",

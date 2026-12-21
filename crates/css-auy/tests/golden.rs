@@ -1,5 +1,6 @@
 #![allow(
     clippy::panic,
+    clippy::disallowed_macros,
     clippy::expect_used,
     clippy::unwrap_used,
     clippy::match_wild_err_arm,

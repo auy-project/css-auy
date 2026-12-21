@@ -9,7 +9,7 @@ publish = false
 
 [dependencies]
 css-auy = { path = "../../crates/css-auy", features = ["macros", "tailwind", "audit"] }
-html-auy = { path = "../../../html-auy/crates/html-auy", optional = true }
+html-auy = { version = "0.2.3", optional = true }
 
 askama = { version = "0.16", optional = true }
 

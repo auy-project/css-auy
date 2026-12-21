@@ -1,9 +1,9 @@
 //! Nó semântico e projeções derivadas, no sentido da tese AIOA.
 //!
 //! Este módulo é aditivo: não altera a emissão de CSS, não lê ambiente e não cria
-//! modo acessível paralelo. `semantic` é a projeção-base; `json`, `summary`, `cli`
-//! e `voice` derivam do mesmo nó. A camada CSS chamada `a11y` continua sendo uma
-//! camada de folha, não uma projeção nem um modo separado.
+//! modo acessível paralelo. `semantic` é a projeção-base; `json`, `summary`, `cli`,
+//! `voice`, `trace`, `visual` e `telemetry` derivam do mesmo nó. A camada CSS chamada
+//! `a11y` continua sendo uma camada de folha, não uma projeção nem um modo separado.
 
 use alloc::{format, string::String, vec::Vec};
 use core::fmt::{self, Write};
@@ -441,6 +441,58 @@ impl SemanticNode {
         }
         out
     }
+
+    /// Projeção `trace`: linha determinística para diagnóstico técnico.
+    pub fn to_trace(&self) -> String {
+        let mut out = format!(
+            "id={} name=\"{}\" nature={} value=\"{}\" lang={}",
+            self.id,
+            self.name,
+            self.nature.as_str(),
+            self.value,
+            self.lang
+        );
+        if let Some(status) = self.status {
+            out.push_str(" status=");
+            out.push_str(status.as_str());
+        }
+        out
+    }
+
+    /// Projeção `visual`: cartão textual sem depender de cor, ícone ou posição.
+    pub fn to_visual(&self) -> String {
+        let mut out = format!(
+            "[{}] {} — {}\nvalor: {} ({}) — idioma {}",
+            self.id,
+            self.nature.as_str(),
+            self.name,
+            self.value,
+            self.nature.as_str(),
+            self.lang
+        );
+        if let Some(status) = self.status {
+            out.push_str("\nestado: ");
+            out.push_str(status.as_str());
+        }
+        out
+    }
+
+    /// Projeção `telemetry`: apenas escalares, sem `value`/`name` e sem PII.
+    pub fn to_telemetry(&self) -> String {
+        let mut out = String::from("{\"id\":");
+        out.push_str(&json_string(&self.id));
+        out.push_str(",\"nature\":");
+        out.push_str(&json_string(self.nature.as_str()));
+        out.push_str(",\"lang\":");
+        out.push_str(&json_string(&self.lang));
+        out.push_str(",\"status\":");
+        match self.status {
+            Some(status) => out.push_str(&json_string(status.as_str())),
+            None => out.push_str("null"),
+        }
+        out.push('}');
+        out
+    }
 }
 
 /// Projeções registradas. `semantic` é a base; as demais não reconstruem regra.
@@ -456,6 +508,12 @@ pub enum ProjectionKind {
     Cli,
     /// Saída vocalizável.
     Voice,
+    /// Linha técnica determinística.
+    Trace,
+    /// Representação visual textual.
+    Visual,
+    /// Projeção escalar sem PII.
+    Telemetry,
 }
 
 impl ProjectionKind {
@@ -467,6 +525,9 @@ impl ProjectionKind {
             Self::Summary => "summary",
             Self::Cli => "cli",
             Self::Voice => "voice",
+            Self::Trace => "trace",
+            Self::Visual => "visual",
+            Self::Telemetry => "telemetry",
         }
     }
 
@@ -478,6 +539,9 @@ impl ProjectionKind {
             "summary" => Ok(Self::Summary),
             "cli" => Ok(Self::Cli),
             "voice" => Ok(Self::Voice),
+            "trace" => Ok(Self::Trace),
+            "visual" => Ok(Self::Visual),
+            "telemetry" => Ok(Self::Telemetry),
             other => Err(SemanticError::new(
                 "semantic.exhaustive",
                 format!("kind sem projetor: {other}"),
@@ -495,12 +559,15 @@ impl fmt::Display for ProjectionKind {
 }
 
 /// Registro exaustivo de projeções. Toda entrada tem projetor neste módulo.
-pub const PROJECTORS: [ProjectionKind; 5] = [
+pub const PROJECTORS: [ProjectionKind; 8] = [
     ProjectionKind::Semantic,
     ProjectionKind::Json,
     ProjectionKind::Summary,
     ProjectionKind::Cli,
     ProjectionKind::Voice,
+    ProjectionKind::Trace,
+    ProjectionKind::Visual,
+    ProjectionKind::Telemetry,
 ];
 
 /// Aplica um projetor registrado ao nó. Nenhum ramo padrão: `kind` novo falha.
@@ -510,6 +577,9 @@ pub fn project(kind: ProjectionKind, node: &SemanticNode) -> String {
         ProjectionKind::Summary => node.to_summary(),
         ProjectionKind::Cli => node.to_cli(),
         ProjectionKind::Voice => node.to_voice(),
+        ProjectionKind::Trace => node.to_trace(),
+        ProjectionKind::Visual => node.to_visual(),
+        ProjectionKind::Telemetry => node.to_telemetry(),
     }
 }
 
@@ -697,12 +767,16 @@ mod tests {
     #[test]
     fn projections_are_deterministic_and_registry_is_exhaustive() {
         let node = node();
-        assert_eq!(PROJECTORS.len(), 5);
+        assert_eq!(PROJECTORS.len(), 8);
         for kind in PROJECTORS {
             assert_eq!(project(kind, &node), project(kind, &node));
         }
         assert!(project(ProjectionKind::Semantic, &node).contains("\"lang\":\"pt-BR\""));
         assert!(ProjectionKind::parse("voice-override").is_err());
+        let telemetry = node.to_telemetry();
+        assert!(telemetry.contains("\"id\":\"css-auy.render\""));
+        assert!(!telemetry.contains("Folha"));
+        assert!(!telemetry.contains("@layer a11y"));
     }
 
     #[test]

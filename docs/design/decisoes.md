@@ -472,7 +472,7 @@ Formato: **D**ecisão, **C**ontexto, **A**lternativas, **C**onsequências, **R**
   com sidecar e ADRs em `decisions/AIOA-*.md`, sem reescrever o emissor nem renomear a API.
 - **Contexto:** o repositório já provava determinismo e acessibilidade estrutural, mas não
   tinha dono/token por unidade, pacote de contexto orçado nem único sinal de pronto. ADR
-  completa: [`decisions/AIOA-01.md`](../../decisions/AIOA-01.md).
+  completa: [`../adr/0001-governanca-aditiva.md`](../adr/0001-governanca-aditiva.md).
 - **Alternativas:** reorganizar os crates em papéis AIOA literais e renomear a API
   (rejeitada: quebra 19.511 linhas de golden, `trybuild` e e2e sem reduzir erro).
 - **Consequências:** três manifestos passam a fazer parte do contrato de mudança; a tese
@@ -486,7 +486,7 @@ Formato: **D**ecisão, **C**ontexto, **A**lternativas, **C**onsequências, **R**
 - **Decisão:** `semantic.rs` publica `SemanticNode`, enums fechados, projeções
   `semantic/json/summary/cli/voice` e registro de operações; `a11y` permanece camada CSS.
 - **Contexto:** a tese exige nome, natureza, valor, idioma, estado e alternativa no contrato,
-  não no adaptador. ADR completa: [`decisions/AIOA-02.md`](../../decisions/AIOA-02.md).
+  não no adaptador. ADR completa: [`../adr/0002-semanticnode-sem-projecao-a11y.md`](../adr/0002-semanticnode-sem-projecao-a11y.md).
 - **Alternativas:** criar `a11y.capabilities` e projeção paralela (rejeitado: duas verdades
   e proibição explícita da tese); transformar pintura em tipo (rejeitado: D3).
 - **Consequências:** nova superfície pública aditiva, `no_std + alloc` preservado; nenhuma
@@ -501,7 +501,7 @@ Formato: **D**ecisão, **C**ontexto, **A**lternativas, **C**onsequências, **R**
   14 gates de base mais `secrets.absent`; `run.sh` é a única porta de shell.
 - **Contexto:** a CI tinha 20 comandos esparcidos, nenhum envelope, nenhum sidecar e
   nenhum teste de remoção de gate. ADR completa:
-  [`decisions/AIOA-03.md`](../../decisions/AIOA-03.md).
+  [`../adr/0003-repo-caminho-unico.md`](../adr/0003-repo-caminho-unico.md).
 - **Alternativas:** manter apenas a CI atual e documentar a ordem (rejeitada: não produz
   erro acionável nem impede edição manual de derivado).
 - **Consequências:** novo binário no workspace; `verify --strict` passa a ser o sinal de
@@ -519,7 +519,7 @@ Formato: **D**ecisão, **C**ontexto, **A**lternativas, **C**onsequências, **R**
   rejeitado, e `retryable` é declarado pelo chamador.
 - **Contexto:** auditoria AIOA encontrou `format!` duplicado no CLI, `trace` aceito sem
   projetor e conversão de erro que ecoava identificadores. ADR completa:
-  [`decisions/AIOA-04.md`](../../decisions/AIOA-04.md).
+  [`../adr/0004-projecoes-erros-unicos.md`](../adr/0004-projecoes-erros-unicos.md).
 - **Alternativas:** manter os `format!` do CLI e o alias `trace` (rejeitado: duas verdades
   e projeção sem contrato).
 - **Consequências:** saída das projeções de operação muda de `text` para `action`, coberta
@@ -534,7 +534,7 @@ Formato: **D**ecisão, **C**ontexto, **A**lternativas, **C**onsequências, **R**
   compara derivados byte a byte e lê o diff para ADRs. `measure` executa quatro lotes de
   teste. `run.sh golden/demo` emitem só dado. `commands.test` usa a árvore local.
 - **Contexto:** a primeira camada AIOA tinha gates por varredura de string e `tests:1`
-  sintético. ADR completa: [`decisions/AIOA-05.md`](../../decisions/AIOA-05.md).
+  sintético. ADR completa: [`../adr/0005-gates-executaveis.md`](../adr/0005-gates-executaveis.md).
 - **Alternativas:** manter varredura e números fixos (rejeitado: gate removido passaria).
 - **Consequências:** `verify --all --strict` fica mais lento; golden editado à mão falha.
   `document`/`--all-features` fica fora do pronto até `html-auy` externo compilar.
@@ -548,4 +548,4 @@ Formato: **D**ecisão, **C**ontexto, **A**lternativas, **C**onsequências, **R**
 - **Alternativas:** calcular sha384 dentro do crate (rejeitada: dependência normal em árvore `no_std` e quebra de `stylesheet.byte-canonical`); confundir hash do nome com `integrity` (rejeitada: o navegador verificaria outro valor).
 - **Consequências:** nenhuma golden, budget ou sidecar muda; o manifesto gerado passa a carregar `integrity` por artefato. A prova é `auy gen --check` mais o teste de emissão do `html-auy`.
 - **Revisitar:** se o gerador deixar de existir ou o consumidor precisar de SRI sem pipeline de build.
-- **ADR de processo:** [`decisions/AIOA-06.md`](../../decisions/AIOA-06.md).
+- **ADR de processo:** [`../adr/0006-sri-fora-do-crate.md`](../adr/0006-sri-fora-do-crate.md).

@@ -1,4 +1,4 @@
-# CI do css-auy: os gates que o release repete. Toolchain de desenvolvimento = 1.100 (D35);
+# CI do css-auy: os gates que o release repete. Toolchain de desenvolvimento = 1.100;
 # a MSRV 1.92 é testada em job separado.
 name: ci
 
@@ -21,19 +21,16 @@ jobs:
           components: clippy, rustfmt
       - uses: Swatinem/rust-cache@v2
       - run: cargo fmt --all -- --check
+      - run: python3 tools/check_file_length.py .
+      - run: cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
+      - run: cargo clippy --workspace --all-targets --no-default-features --locked -- -D warnings
       - run: cargo test --workspace --locked
-      - run: cargo clippy --workspace --all-targets --locked
-
-      - name: testes por feature disponível localmente
+      - run: cargo test --workspace --no-default-features --locked
+      - run: cargo test -p css-auy --all-features --locked
+      - name: rustdoc (all-features e sem defaults)
         run: |
-          cargo test -p css-auy --features audit --locked
-          cargo test -p css-auy --features tailwind --locked
-          cargo test -p css-auy --features macros --locked
-          # `document` depende de ../html-auy; fronteira externa em AIOA-05.
-      - name: rustdoc (padrão e features locais)
-        run: |
-          RUSTDOCFLAGS='-D warnings' cargo doc --workspace --no-deps
-          RUSTDOCFLAGS='-D warnings' cargo doc --workspace --no-deps --features css-auy/audit,css-auy/macros,css-auy/tailwind
+          RUSTDOCFLAGS='-D warnings' cargo doc --workspace --no-deps --all-features --locked
+          RUSTDOCFLAGS='-D warnings' cargo doc --workspace --no-deps --no-default-features --locked
       - name: consumidor no_std e árvore normal
         run: |
           cargo check -p css-auy-no-std-consumer --locked
@@ -42,7 +39,7 @@ jobs:
             echo "::error::feature opcional vazou para a árvore normal"
             exit 1
           fi
-      - name: exemplos (portal e e2e cruzados)
+      - name: exemplos (portal e e2e)
         run: |
           cargo check --manifest-path examples/portal/Cargo.toml
           cargo test --manifest-path examples/portal/Cargo.toml
@@ -54,28 +51,67 @@ jobs:
             echo "::error::e2e sem features puxou dependência opcional"
             exit 1
           fi
-      - name: spec, tabelas e links
+      - name: spec, derivados, links e evidência
         run: |
           python3 tools/gen_css_spec.py --check
           python3 tools/gen_tw_spec.py --check
           python3 tools/validate_css_spec.py
           python3 tools/validate_tw_spec.py
+          python3 tools/gen_api.py --check
+          python3 tools/gen_boundaries.py --check
           python3 tools/check_links.py
+          python3 tools/semantic_evidence.py validate
           python3 -m unittest discover -s tools/tests -v
-      - name: caminho unico AIOA (gen, gates e medicao)
+      - name: caminho único (gen, self-test, verify e medida)
         run: |
           ./run.sh gen --check
+          ./run.sh verify --self-test
           ./run.sh verify --all --strict
           ./run.sh measure
+      - name: pacote autocontido do núcleo
+        run: |
+          cargo package --list -p css-auy-macros-core --locked
+          cargo package -p css-auy-macros-core --locked
 
   msrv:
-    # `--lib` deixa eventual trybuild de fora: `.stderr` é artefato do rustc 1.100.
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@master
         with:
           toolchain: "1.92"
-      - uses: Swatinem/rust-cache@v2
       - run: cargo build --workspace --locked
       - run: cargo test --workspace --lib --locked
+
+  supply-chain:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: "1.100"
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-deny,cargo-machete,cargo-audit,typos
+      - run: typos --config _typos.toml .
+      - run: cargo deny check
+      - run: cargo audit
+      - run: cargo machete
+
+  sonar:
+    if: ${{ vars.SONAR_HOST_URL != '' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: "1.100"
+          components: clippy
+      - run: cargo clippy --workspace --all-targets --all-features --locked --message-format=json > target/clippy.json || true
+      - name: SonarQube scan com quality gate bloqueante
+        uses: SonarSource/sonarqube-scan-action@v5
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          SONAR_HOST_URL: ${{ vars.SONAR_HOST_URL }}
+        with:
+          args: -Dsonar.qualitygate.wait=true

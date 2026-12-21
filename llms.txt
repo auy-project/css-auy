@@ -1,0 +1,46 @@
+# css-auy
+
+> Typed, deterministic CSS artifacts for Rust. `no_std + alloc` by default; accessibility
+> baseline by construction; one `SemanticNode` with eight derived projections.
+> Version 0.2.2, Rust 1.92+, edition 2024. License: MIT OR Apache-2.0.
+> Canonical contract: [`MODULE.md`](MODULE.md). Docs: [`docs/README.md`](docs/README.md).
+
+## Canonical facts
+
+- Crates: `css-auy-macros-core` → `css-auy-macros` → `css-auy`.
+- Default tree has no normal dependency; features: `audit`, `macros`, `tailwind`, `document`.
+- `html-auy` 0.2.3 is consumed from crates.io under the optional `document` feature.
+- `StyleSheet` rejects raw CSS strings; `calc` uses `Expr<T>`; `!important` has no API.
+- `a11y` layer is always emitted last; no `without_a11y()`.
+- `SemanticNode` projections: `semantic`, `json`, `summary`, `cli`, `voice`, `trace`, `visual`,
+  `telemetry`; `telemetry` is scalar-only and excludes `value`/`name`.
+- Determinism: no `HashMap`, float, clock, locale or implicit order in the emitter.
+- Audit coverage is structural/a11y baseline; paint and screen-reader claims require `sniff`
+  and human evidence. The library layer has no direct user interface.
+- Generated artifacts: `golden/css-auy/*`, `index.json`, `docs/ref/api.txt`,
+  `docs/ref/boundary-contracts.jsonl`; never edit them by hand.
+
+## Commands
+
+```bash
+./run.sh gen --check
+./run.sh ctx module=css-auy --brief
+./run.sh verify --self-test
+./run.sh verify module=css-auy --strict
+./run.sh measure
+```
+
+Single ready signal: `./run.sh verify module=css-auy --strict`. `stdout` is JSON data,
+`stderr` is logs. Exit codes: 2 invalid, 4 conflict, 5 I/O, 8 schema, 70 internal.
+
+## Map
+
+- [`MODULE.md`](MODULE.md) — machine contract: identity, adoption, contracts, invariants.
+- [`README.md`](README.md) — product overview and features.
+- [`docs/usage/README.md`](docs/usage/README.md) — consumer usage.
+- [`docs/design/README.md`](docs/design/README.md) — CSS domain design.
+- [`docs/adr/README.md`](docs/adr/README.md) — decisions 0001–0009.
+- [`docs/ref/divergencias.md`](docs/ref/divergencias.md) — review findings and status.
+- [`docs/ops/runbook.md`](docs/ops/runbook.md) — operation, CI and release.
+- [`docs/evidence/semantic/css-library.json`](docs/evidence/semantic/css-library.json) —
+  honest `not_verified` evidence record for the library layer.

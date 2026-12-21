@@ -1,7 +1,0 @@
-/home/one/projects/one/css-auy/examples/e2e/target/debug/build/scopeguard/76f3db5ac63b9264/out/scopeguard-76f3db5ac63b9264.d: /home/one/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/scopeguard-1.2.0/src/lib.rs
-
-/home/one/projects/one/css-auy/examples/e2e/target/debug/build/scopeguard/76f3db5ac63b9264/out/libscopeguard-76f3db5ac63b9264.rlib: /home/one/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/scopeguard-1.2.0/src/lib.rs
-
-/home/one/projects/one/css-auy/examples/e2e/target/debug/build/scopeguard/76f3db5ac63b9264/out/libscopeguard-76f3db5ac63b9264.rmeta: /home/one/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/scopeguard-1.2.0/src/lib.rs
-
-/home/one/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/scopeguard-1.2.0/src/lib.rs:

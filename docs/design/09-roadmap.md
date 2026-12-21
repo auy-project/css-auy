@@ -54,7 +54,7 @@ pode rodar em paralelo com M2 depois de M0.
 
 ## 4. Estabilidade e release
 
-- Versão vigente `0.2.0`; três crates publicam em ordem de dependência.
+- Versão vigente `0.2.2`; três crates publicam em ordem de dependência.
 - **Contrato**: ordem de camadas, conjunto de propriedades, forma canônica dos bytes e semântica de
   `TextPair` são contrato. Mudança de forma canônica é **minor** com nota de changelog (muda `ETag`);
   remoção de propriedade ou tipo é **major**; adição é **minor**.

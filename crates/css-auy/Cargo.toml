@@ -5,6 +5,8 @@ edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
+readme = "../../README.md"
+publish.workspace = true
 documentation = "https://docs.rs/css-auy"
 description = "Typed, deterministic CSS artifacts with accessibility by construction."
 keywords = ["css", "no-std", "accessibility", "deterministic", "tokens"]
@@ -41,3 +43,4 @@ document = ["audit", "dep:html-auy", "dep:html5ever", "dep:markup5ever_rcdom"]
 
 [package.metadata.docs.rs]
 all-features = true
+rustdoc-args = ["--cfg", "docsrs"]

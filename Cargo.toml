@@ -16,15 +16,16 @@ members = [
 resolver = "3"
 
 [workspace.package]
-version = "0.2.0"
+version = "0.2.2"
 edition = "2024"
 rust-version = "1.92"
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/st-all-one/css-auy"
+publish = ["crates-io"]
 
 [workspace.dependencies]
-css-auy-macros = { version = "0.2.0", path = "crates/css-auy-macros" }
-html-auy = { version = "0.2.0", path = "../html-auy/crates/html-auy" }
+css-auy-macros = { version = "0.2.2", path = "crates/css-auy-macros" }
+html-auy = "0.2.3"
 proc-macro2 = "1"
 quote = "1"
 cssparser = "0.38"
@@ -54,6 +55,7 @@ variant_size_differences = "warn"
 
 [workspace.lints.rustdoc]
 broken_intra_doc_links = "deny"
+unused_footnote_definition = "deny"
 
 [workspace.lints.clippy]
 all = { level = "deny", priority = -1 }
@@ -87,6 +89,8 @@ cast_possible_wrap = "deny"
 cast_precision_loss = "deny"
 disallowed_types = "deny"
 disallowed_methods = "deny"
+disallowed_macros = "deny"
+disallowed_fields = "deny"
 print_stdout = "deny"
 print_stderr = "deny"
 todo = "deny"
@@ -106,11 +110,15 @@ fn_params_excessive_bools = "deny"
 struct_excessive_bools = "deny"
 await_holding_lock = "deny"
 await_holding_refcell_ref = "deny"
+excessive_nesting = "warn"
+assert_is_empty = "allow"
+missing_safety_doc = "warn"
 
 # Pedantic cosmético: `const` é exigido onde o contrato pede, não em toda função trivial; os
 # tipos de erro são públicos e documentados; valores `Copy` pequenos são passados por valor.
 missing_const_for_fn = "allow"
 missing_errors_doc = "allow"
+missing_panics_doc = "allow"
 must_use_candidate = "allow"
 return_self_not_must_use = "allow"
 needless_pass_by_value = "allow"
@@ -125,6 +133,7 @@ large_futures = "warn"
 
 [workspace.lints.cargo]
 unused_dependencies = "deny"
+redundant_homepage = "deny"
 [profile.release]
 overflow-checks = true
 lto = "fat"

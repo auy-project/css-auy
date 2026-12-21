@@ -12,7 +12,31 @@
 #![allow(
     clippy::chunks_exact_to_as_chunks,
     clippy::needless_range_loop,
-    reason = "SHA-256 opera em blocos fixos de 16 words com índices relativos."
+    clippy::arithmetic_side_effects,
+    clippy::indexing_slicing,
+    clippy::unreadable_literal,
+    clippy::too_many_lines,
+    clippy::excessive_nesting,
+    clippy::use_self,
+    clippy::match_same_arms,
+    clippy::wildcard_enum_match_arm,
+    clippy::uninlined_format_args,
+    clippy::redundant_closure_for_method_calls,
+    clippy::or_fun_call,
+    clippy::map_unwrap_or,
+    clippy::collapsible_if,
+    clippy::tuple_array_conversions,
+    clippy::print_stderr,
+    clippy::option_if_let_else,
+    clippy::match_wildcard_for_single_variants,
+    clippy::let_underscore_untyped,
+    clippy::let_underscore_must_use,
+    clippy::items_after_statements,
+    clippy::format_collect,
+    clippy::exit,
+    clippy::assigning_clones,
+    clippy::disallowed_macros,
+    reason = "CLI determinístico: SHA-256 opera em blocos fixos, relatórios são longos e o envelope usa stdout/stderr como contrato."
 )]
 
 use std::{
@@ -58,6 +82,32 @@ const CONDITIONAL_GATES: [&str; 4] = [
     "semantic.contract",
     "semantic.exhaustive",
     "evidence.semantic",
+];
+const RUST_GATES: [&str; 24] = [
+    "fmt.check",
+    "size.file_length",
+    "lint.sync",
+    "lint.clippy",
+    "lint.clippy.min",
+    "doc.build",
+    "doc.links",
+    "doc.typos",
+    "test.unit",
+    "test.integration",
+    "test.compile_fail",
+    "test.e2e",
+    "test.property",
+    "test.no_default",
+    "deps.policy",
+    "deps.unused",
+    "feature.matrix",
+    "api.snapshot",
+    "manifest.identity",
+    "pkg.check",
+    "quality.sonar.token",
+    "quality.sonar",
+    "obs.instrument.coverage",
+    "proof.verus",
 ];
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -115,6 +165,8 @@ struct Manifest {
     token: String,
     name: String,
     owner: String,
+    adoption: String,
+    waivers: Vec<String>,
     context: String,
     summary: String,
     contracts: Vec<String>,
@@ -141,15 +193,19 @@ impl Manifest {
     }
 
     fn source_files(&self, root: &Path) -> Vec<PathBuf> {
-        let mut out = Vec::new();
-        for contract in &self.contracts {
-            if let Ok(path) = safe_path(root, contract)
+        let mut out = BTreeSet::new();
+        let mut paths = Vec::new();
+        paths.extend(self.role("contract"));
+        paths.extend(self.role("use_case"));
+        paths.extend(self.errors.clone());
+        for raw in paths {
+            if let Ok(path) = safe_path(root, &raw)
                 && path.is_file()
             {
-                out.push(path);
+                out.insert(path);
             }
         }
-        out
+        out.into_iter().collect()
     }
 }
 
@@ -222,2100 +278,179 @@ impl From<io::Error> for CliError {
 struct Gate {
     id: &'static str,
     status: &'static str,
+    claim: &'static str,
+    not_proven: &'static str,
     file: String,
     line: usize,
     hint: String,
     ms: u128,
 }
 
-fn gate(id: &'static str, file: &str, ok: bool, hint: &str, started: Instant) -> Gate {
-    Gate {
-        id,
-        status: if ok { "pass" } else { "fail" },
-        file: file.to_string(),
-        line: 1,
-        hint: hint.to_string(),
-        ms: started.elapsed().as_millis(),
-    }
-}
-
-fn main() {
-    let args: Vec<String> = env::args().skip(1).collect();
-    let outcome = dispatch(&args);
-    match outcome {
-        Ok((command, data)) => {
-            if matches!(command.as_str(), "measure" | "golden" | "demo") {
-                emit(&data);
-            } else {
-                emit(&envelope(&command, &data, None, &[]));
-            }
-        }
-        Err(error) => {
-            let code = error.exit;
-            emit(&envelope("repo", "{}", Some(&error), &[]));
-            std::process::exit(code);
-        }
-    }
-}
-
-fn emit(text: &str) {
-    let mut stdout = io::stdout().lock();
-    let _ = stdout.write_all(text.as_bytes());
-    let _ = stdout.flush();
-}
-
-fn envelope(command: &str, data: &str, error: Option<&CliError>, warnings: &[String]) -> String {
-    let mut out = String::from("{\"success\":");
-    out.push_str(if error.is_none() { "true" } else { "false" });
-    out.push_str(",\"command\":\"");
-    push_json_escaped(&mut out, command);
-    out.push_str("\",\"data\":");
-    out.push_str(data);
-    out.push_str(",\"error\":");
-    match error {
-        Some(failure) => out.push_str(&failure.to_json()),
-        None => out.push_str("null"),
-    }
-    out.push_str(",\"warnings\":[");
-    for (position, warning) in warnings.iter().enumerate() {
-        if position != 0 {
-            out.push(',');
-        }
-        out.push('"');
-        push_json_escaped(&mut out, warning);
-        out.push('"');
-    }
-    out.push_str("]}\n");
-    out
-}
-
-fn push_json_escaped(out: &mut String, raw: &str) {
-    for character in raw.chars() {
-        match character {
-            '"' => out.push_str("\\\""),
-            '\\' => out.push_str("\\\\"),
-            '\n' => out.push_str("\\n"),
-            '\r' => out.push_str("\\r"),
-            '\t' => out.push_str("\\t"),
-            other if other.is_control() => {
-                use std::fmt::Write;
-                let _ = write!(out, "\\u{:04x}", u32::from(other));
-            }
-            other => out.push(other),
-        }
-    }
-}
-
-fn dispatch(args: &[String]) -> Result<(String, String), CliError> {
-    let command = args.first().map(String::as_str).ok_or_else(|| {
-        CliError::new(
-            "unmatched.command",
-            "Comando ausente.",
-            "Use gen, index, ctx, test, verify, run, replay, measure, golden ou demo.",
-        )
-    })?;
-    match command {
-        "gen" => command_gen(args),
-        "index" => command_index(args),
-        "ctx" => command_ctx(args),
-        "test" => command_test(args),
-        "verify" => command_verify(args),
-        "run" => command_run(args),
-        "replay" => command_replay(args),
-        "measure" => command_measure(args),
-        "golden" => command_golden(args),
-        "demo" => command_demo(args),
-        other => Err(CliError::new(
-            "unmatched.command",
-            format!("Comando fora do registro: {other}"),
-            format!(
-                "Comandos válidos: {}",
-                [
-                    "gen", "index", "ctx", "test", "verify", "run", "replay", "measure", "golden",
-                    "demo"
-                ]
-                .join(", ")
-            ),
-        )),
-    }
-}
-
-fn root_dir() -> Result<PathBuf, CliError> {
-    env::current_dir().map_err(CliError::from)
-}
-
-fn safe_path(root: &Path, raw: &str) -> Result<PathBuf, CliError> {
-    let candidate = Path::new(raw);
-    if candidate.is_absolute() {
-        return Err(CliError::new(
-            "repo.path.open",
-            "Caminho absoluto recusado no manifesto.",
-            "Declare caminhos relativos à raiz do repositório.",
-        ));
-    }
-    if candidate
-        .components()
-        .any(|part| matches!(part, Component::ParentDir))
-    {
-        return Err(CliError::new(
-            "repo.path.open",
-            "Traversal de diretório recusado no manifesto.",
-            "Declare caminhos relativos sem `..`.",
-        ));
-    }
-    Ok(root.join(candidate))
-}
-
-fn discover() -> Result<Vec<Manifest>, CliError> {
-    let root = root_dir()?;
-    let crates_dir = root.join("crates");
-    let mut entries = fs::read_dir(&crates_dir)?
-        .filter_map(Result::ok)
-        .collect::<Vec<_>>();
-    entries.sort_by_key(|entry| entry.path());
-    let mut manifests = Vec::new();
-    for entry in entries {
-        let path = entry.path().join("MODULE.md");
-        if path.is_file() {
-            manifests.push(parse_manifest(&root, &path)?);
-        }
-    }
-    if manifests.is_empty() {
-        return Err(CliError::new(
-            "manifest.missing",
-            "Nenhum MODULE.md encontrado em crates/.",
-            "Crie um manifesto por crate publicado.",
-        ));
-    }
-    Ok(manifests)
-}
-
-fn parse_manifest(root: &Path, path: &Path) -> Result<Manifest, CliError> {
-    let bytes = fs::read(path)?;
-    let text = String::from_utf8(bytes.clone()).map_err(|_| {
-        CliError::new(
-            "manifest.encoding",
-            "MODULE.md não é UTF-8.",
-            "Reescreva o manifesto em UTF-8.",
-        )
-        .with_exit(8)
-    })?;
-    let front = front_matter(&text)?;
-    let yaml = parse_yaml(&front)?;
-    let string = |key: &str| -> Result<String, CliError> {
-        yaml.text(key).map(str::to_string).ok_or_else(|| {
-            CliError::new(
-                "manifest.valid",
-                format!("Campo obrigatório ausente: {key}"),
-                "Preencha o campo no front matter de MODULE.md.",
-            )
-            .with_exit(8)
-        })
-    };
-    let data = yaml.field("data").ok_or_else(|| {
-        CliError::new(
-            "manifest.valid",
-            "Seção data ausente.",
-            "Declare data.tables em MODULE.md.",
-        )
-        .with_exit(8)
-    })?;
-    let context = yaml
-        .field("context")
-        .and_then(|item| item.text("token"))
-        .unwrap_or_default()
-        .to_string();
-    let roles = yaml.field("roles").cloned().unwrap_or(Yaml::Null);
-    let commands = yaml.field("commands").cloned().unwrap_or(Yaml::Null);
-    let mut invariants = Vec::new();
-    if let Some(Yaml::List(items)) = yaml.field("invariants") {
-        for item in items {
-            if let Yaml::Map(_) = item {
-                invariants.push(Invariant {
-                    id: item.text("id").unwrap_or_default().to_string(),
-                    rule: item.text("rule").unwrap_or_default().to_string(),
-                    test: item.text("test").unwrap_or_default().to_string(),
-                });
-            }
-        }
-    }
-    if invariants
-        .iter()
-        .any(|item| item.id.is_empty() || item.rule.is_empty() || item.test.is_empty())
-    {
-        return Err(CliError::new(
-            "manifest.valid",
-            "Invariante sem id, rule ou test.",
-            "Toda invariante precisa de identificador, regra e prova localizada.",
-        )
-        .with_exit(8));
-    }
-    for raw in yaml.list("public.contracts") {
-        let _ = safe_path(root, &raw)?;
-    }
-    let manifest = Manifest {
-        path: path.to_path_buf(),
-        bytes,
-        id: string("id")?,
-        token: string("token")?,
-        name: string("name")?,
-        owner: string("owner")?,
-        context,
-        summary: string("summary")?,
-        contracts: yaml
-            .field("public")
-            .map(|item| item.list("contracts"))
-            .unwrap_or_default(),
-        operations: yaml
-            .field("public")
-            .map(|item| item.list("operations"))
-            .unwrap_or_default(),
-        events: yaml
-            .field("public")
-            .map(|item| item.list("events"))
-            .unwrap_or_default(),
-        roles,
-        errors: yaml.list("errors"),
-        tables: data.list("tables"),
-        commands,
-        read_first: yaml.list("read_first"),
-        golden: yaml.list("golden"),
-        dependencies: yaml.list("dependencies"),
-        decisions: yaml.list("decisions"),
-        invariants,
-    };
-    if manifest.owner.is_empty() || manifest.id.is_empty() || manifest.token.is_empty() {
-        return Err(CliError::new(
-            "manifest.valid",
-            "owner, id e token são obrigatórios.",
-            "Preencha o front matter antes de verificar.",
-        )
-        .with_exit(8));
-    }
-    Ok(manifest)
-}
-
-fn front_matter(text: &str) -> Result<String, CliError> {
-    let mut lines = text.lines();
-    if lines.next().map(str::trim) != Some("---") {
-        return Err(CliError::new(
-            "manifest.schema",
-            "Front matter ausente.",
-            "Comece MODULE.md com `---`.",
-        )
-        .with_exit(8));
-    }
-    let mut out = String::new();
-    for line in lines {
-        if line.trim() == "---" {
-            return Ok(out);
-        }
-        out.push_str(line);
-        out.push('\n');
-    }
-    Err(CliError::new(
-        "manifest.schema",
-        "Front matter não fechado.",
-        "Feche o bloco com `---`.",
-    )
-    .with_exit(8))
-}
-
-#[derive(Debug, Clone)]
-struct YamlLine {
-    indent: usize,
-    text: String,
-}
-
-fn parse_yaml(input: &str) -> Result<Yaml, CliError> {
-    let lines = input
-        .lines()
-        .filter_map(|line| {
-            let trimmed = line.trim_end();
-            if trimmed.trim().is_empty() || trimmed.trim_start().starts_with('#') {
-                return None;
-            }
-            let indent = trimmed.len() - trimmed.trim_start().len();
-            Some(YamlLine {
-                indent,
-                text: trimmed.trim_start().to_string(),
-            })
-        })
-        .collect::<Vec<_>>();
-    let mut position = 0usize;
-    let value = parse_block(&lines, &mut position, 0)?;
-    Ok(value)
-}
-
-fn parse_block(lines: &[YamlLine], position: &mut usize, indent: usize) -> Result<Yaml, CliError> {
-    if *position >= lines.len() {
-        return Ok(Yaml::Null);
-    }
-    if lines[*position].text.strip_prefix("- ").is_some() || lines[*position].text == "-" {
-        return parse_list(lines, position, indent);
-    }
-    let mut entries = Vec::new();
-    while *position < lines.len()
-        && lines[*position].indent == indent
-        && !lines[*position].text.starts_with("- ")
-    {
-        let (key, raw) = split_key(&lines[*position].text).ok_or_else(|| {
-            CliError::new(
-                "manifest.schema",
-                "Linha de manifesto inválida.",
-                "Use `chave: valor` ou lista com `- valor`.",
-            )
-            .with_exit(8)
-        })?;
-        *position += 1;
-        let value = if raw.is_empty() {
-            parse_child(lines, position, indent)?
-        } else {
-            parse_scalar(&raw)
-        };
-        entries.push((key, value));
-    }
-    Ok(Yaml::Map(entries))
-}
-
-fn parse_list(lines: &[YamlLine], position: &mut usize, indent: usize) -> Result<Yaml, CliError> {
-    let mut items = Vec::new();
-    while *position < lines.len()
-        && lines[*position].indent == indent
-        && (lines[*position].text.starts_with("- ") || lines[*position].text == "-")
-    {
-        let rest = lines[*position]
-            .text
-            .strip_prefix("- ")
-            .unwrap_or("")
-            .trim()
-            .to_string();
-        *position += 1;
-        if rest.is_empty() {
-            items.push(parse_child(lines, position, indent)?);
-            continue;
-        }
-        if split_key(&rest).is_some() {
-            let mut entries = Vec::new();
-            if let Some((key, raw)) = split_key(&rest) {
-                let value = if raw.is_empty() {
-                    parse_child(lines, position, indent)?
-                } else {
-                    parse_scalar(&raw)
-                };
-                entries.push((key, value));
-            }
-            while *position < lines.len() && lines[*position].indent > indent {
-                let child_indent = lines[*position].indent;
-                let child = parse_block(lines, position, child_indent)?;
-                if let Yaml::Map(extra) = child {
-                    entries.extend(extra);
-                } else {
-                    return Err(CliError::new(
-                        "manifest.schema",
-                        "Item de lista misturou mapa e escalar.",
-                        "Use itens de lista homogeneous no front matter.",
-                    )
-                    .with_exit(8));
-                }
-            }
-            items.push(Yaml::Map(entries));
-        } else {
-            items.push(parse_scalar(&rest));
-        }
-    }
-    Ok(Yaml::List(items))
-}
-
-fn parse_child(
-    lines: &[YamlLine],
-    position: &mut usize,
-    parent_indent: usize,
-) -> Result<Yaml, CliError> {
-    if *position >= lines.len() || lines[*position].indent <= parent_indent {
-        return Ok(Yaml::Null);
-    }
-    let indent = lines[*position].indent;
-    parse_block(lines, position, indent)
-}
-
-fn split_key(raw: &str) -> Option<(String, String)> {
-    let mut quoted = false;
-    for (index, character) in raw.char_indices() {
-        match character {
-            '"' => quoted = !quoted,
-            ':' if !quoted => {
-                let key = raw[..index].trim();
-                let value = raw[index + 1..].trim();
-                if key.is_empty() {
-                    return None;
-                }
-                return Some((key.to_string(), value.to_string()));
-            }
-            _ => {}
-        }
-    }
-    None
-}
-
-fn parse_scalar(raw: &str) -> Yaml {
-    let value = raw.trim();
-    if value == "[]" {
-        return Yaml::List(Vec::new());
-    }
-    if value.starts_with('[') && value.ends_with(']') {
-        let inside = &value[1..value.len() - 1];
-        let items = inside
-            .split(',')
-            .map(str::trim)
-            .filter(|item| !item.is_empty())
-            .map(|item| Yaml::Scalar(unquote(item)))
-            .collect();
-        return Yaml::List(items);
-    }
-    Yaml::Scalar(unquote(value))
-}
-
-fn unquote(raw: &str) -> String {
-    let value = raw.trim();
-    if value.len() >= 2 && value.starts_with('"') && value.ends_with('"') {
-        value[1..value.len() - 1].replace("\\\"", "\"")
-    } else {
-        value.to_string()
-    }
-}
-
-fn sha256(bytes: &[u8]) -> String {
-    const K: [u32; 64] = [
-        0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4,
-        0xab1c5ed5, 0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe,
-        0x9bdc06a7, 0xc19bf174, 0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f,
-        0x4a7484aa, 0x5cb0a9dc, 0x76f988da, 0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7,
-        0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967, 0x27b70a85, 0x2e1b2138, 0x4d2c6dfc,
-        0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85, 0xa2bfe8a1, 0xa81a664b,
-        0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070, 0x19a4c116,
-        0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
-        0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7,
-        0xc67178f2,
-    ];
-    let mut state = [
-        0x6a09e667_u32,
-        0xbb67ae85,
-        0x3c6ef372,
-        0xa54ff53a,
-        0x510e527f,
-        0x9b05688c,
-        0x1f83d9ab,
-        0x5be0cd19,
-    ];
-    let bit_length = u64::try_from(bytes.len())
-        .unwrap_or(u64::MAX)
-        .saturating_mul(8);
-    let mut message = bytes.to_vec();
-    message.push(0x80);
-    while message.len() % 64 != 56 {
-        message.push(0);
-    }
-    message.extend_from_slice(&bit_length.to_be_bytes());
-    for chunk in message.chunks_exact(64) {
-        let mut words = [0_u32; 64];
-        for index in 0..16 {
-            let offset = index * 4;
-            words[index] = u32::from_be_bytes([
-                chunk[offset],
-                chunk[offset + 1],
-                chunk[offset + 2],
-                chunk[offset + 3],
-            ]);
-        }
-        for index in 16..64 {
-            let small_zero = words[index - 15].rotate_right(7)
-                ^ words[index - 15].rotate_right(18)
-                ^ (words[index - 15] >> 3);
-            let small_one = words[index - 2].rotate_right(17)
-                ^ words[index - 2].rotate_right(19)
-                ^ (words[index - 2] >> 10);
-            words[index] = words[index - 16]
-                .wrapping_add(small_zero)
-                .wrapping_add(words[index - 7])
-                .wrapping_add(small_one);
-        }
-        let (mut a, mut b, mut c, mut d, mut e, mut f, mut g, mut h) = (
-            state[0], state[1], state[2], state[3], state[4], state[5], state[6], state[7],
-        );
-        for index in 0..64 {
-            let big_one = e.rotate_right(6) ^ e.rotate_right(11) ^ e.rotate_right(25);
-            let choose = (e & f) ^ ((!e) & g);
-            let temp_one = h
-                .wrapping_add(big_one)
-                .wrapping_add(choose)
-                .wrapping_add(K[index])
-                .wrapping_add(words[index]);
-            let big_zero = a.rotate_right(2) ^ a.rotate_right(13) ^ a.rotate_right(22);
-            let majority = (a & b) ^ (a & c) ^ (b & c);
-            let temp_two = big_zero.wrapping_add(majority);
-            h = g;
-            g = f;
-            f = e;
-            e = d.wrapping_add(temp_one);
-            d = c;
-            c = b;
-            b = a;
-            a = temp_one.wrapping_add(temp_two);
-        }
-        state[0] = state[0].wrapping_add(a);
-        state[1] = state[1].wrapping_add(b);
-        state[2] = state[2].wrapping_add(c);
-        state[3] = state[3].wrapping_add(d);
-        state[4] = state[4].wrapping_add(e);
-        state[5] = state[5].wrapping_add(f);
-        state[6] = state[6].wrapping_add(g);
-        state[7] = state[7].wrapping_add(h);
-    }
-    state.iter().map(|value| format!("{value:08x}")).collect()
-}
-
-fn manifests_hash(manifests: &[Manifest]) -> String {
-    let mut joined = Vec::new();
-    for manifest in manifests {
-        joined.extend_from_slice(&manifest.bytes);
-        joined.push(b'\n');
-    }
-    format!("sha256:{}", sha256(&joined))
-}
-
-fn contract_schema(manifest: &Manifest, verb: &str) -> String {
-    format!("{}/{verb}/1", manifest.id)
-}
-
-fn input_fingerprint(manifest: &Manifest, verb: &str) -> String {
-    let canonical = format!(
-        "{}|{}|{}",
-        manifest.id,
-        verb,
-        contract_schema(manifest, verb)
-    );
-    format!("sha256:{}", sha256(canonical.as_bytes()))
-}
-
-fn golden_path(root: &Path, manifest: &Manifest, verb: &str) -> PathBuf {
-    root.join("golden")
-        .join(&manifest.id)
-        .join(format!("{verb}.json"))
-}
-
-fn sidecar_path(root: &Path, manifest: &Manifest, verb: &str) -> PathBuf {
-    root.join("golden")
-        .join(&manifest.id)
-        .join(format!("{verb}.meta.json"))
-}
-
-fn golden_payload(root: &Path, manifest: &Manifest, verb: &str) -> Result<String, CliError> {
-    let mut anchor = Vec::new();
-    for contract in manifest.source_files(root) {
-        anchor.extend_from_slice(&fs::read(contract)?);
-    }
-    let registered = find_operation(verb);
-    let operation_label = registered.map_or(verb, |item| item.id);
-    let node = SemanticNode::new(
-        format!("{}.{}", manifest.id, verb),
-        registered.map_or(manifest.name.as_str(), |item| item.name),
-        Nature::Action,
-        format!("sha256:{}", sha256(&anchor)),
-        "pt-BR",
-    )
-    .map_err(semantic_failure)?
-    .with_status(Status::Saved);
-    let mut out = String::from("{\"module\":\"");
-    push_json_escaped(&mut out, &manifest.id);
-    out.push_str("\",\"verb\":\"");
-    push_json_escaped(&mut out, verb);
-    out.push_str("\",\"contract_schema\":\"");
-    push_json_escaped(&mut out, &contract_schema(manifest, verb));
-    out.push_str("\",\"semantic\":");
-    out.push_str(&node.to_json());
-    out.push_str(",\"operations\":[");
-    for (position, name) in manifest.operations.iter().enumerate() {
-        if position != 0 {
-            out.push(',');
-        }
-        out.push('"');
-        push_json_escaped(&mut out, name);
-        out.push('"');
-    }
-    out.push_str("],\"invariants\":[");
-    for (position, invariant) in manifest.invariants.iter().enumerate() {
-        if position != 0 {
-            out.push(',');
-        }
-        out.push('"');
-        push_json_escaped(&mut out, &invariant.id);
-        out.push('"');
-    }
-    out.push_str("],\"summary\":\"");
-    push_json_escaped(&mut out, &manifest.summary);
-    out.push_str("\",\"events\":");
-    out.push_str(&manifest.events.len().to_string());
-    out.push_str(",\"operation\":\"");
-    push_json_escaped(&mut out, operation_label);
-    out.push_str("\"}\n");
-    Ok(out)
-}
-
-fn sidecar_payload(golden: &str, manifest: &Manifest, verb: &str) -> String {
-    let mut out = String::from("{\"format\":\"");
-    out.push_str(FORMAT);
-    out.push_str("\",\"generator\":\"");
-    out.push_str(GENERATOR);
-    out.push_str("\",\"module\":\"");
-    push_json_escaped(&mut out, &manifest.id);
-    out.push_str("\",\"verb\":\"");
-    push_json_escaped(&mut out, verb);
-    out.push_str("\",\"contract_schema\":\"");
-    push_json_escaped(&mut out, &contract_schema(manifest, verb));
-    out.push_str("\",\"input_fingerprint\":\"");
-    out.push_str(&input_fingerprint(manifest, verb));
-    out.push_str("\",\"marker\":\"");
-    push_json_escaped(&mut out, MARKER);
-    out.push_str("\",\"golden_sha256\":\"");
-    out.push_str(&sha256(golden.as_bytes()));
-    out.push_str("\"}\n");
-    out
-}
-
-fn index_payload(manifests: &[Manifest]) -> String {
-    let mut out = String::from("{\"version\":1,\"marker\":\"");
-    push_json_escaped(&mut out, MARKER);
-    out.push_str("\",\"manifestsHash\":\"");
-    out.push_str(&manifests_hash(manifests));
-    out.push_str("\",\"modules\":[");
-    for (position, manifest) in manifests.iter().enumerate() {
-        if position != 0 {
-            out.push(',');
-        }
-        out.push_str("{\"id\":\"");
-        push_json_escaped(&mut out, &manifest.id);
-        out.push_str("\",\"token\":\"");
-        push_json_escaped(&mut out, &manifest.token);
-        out.push_str("\",\"owner\":\"");
-        push_json_escaped(&mut out, &manifest.owner);
-        out.push_str("\",\"context\":{\"token\":\"");
-        push_json_escaped(&mut out, &manifest.context);
-        out.push_str("\"}");
-        out.push_str(",\"roles\":{");
-        for (role_position, role) in ["contract", "use_case", "world", "proof"]
-            .iter()
-            .enumerate()
-        {
-            if role_position != 0 {
-                out.push(',');
-            }
-            out.push('"');
-            out.push_str(role);
-            out.push_str("\":[");
-            for (item_position, item) in manifest.role(role).iter().enumerate() {
-                if item_position != 0 {
-                    out.push(',');
-                }
-                out.push('"');
-                push_json_escaped(&mut out, item);
-                out.push('"');
-            }
-            out.push(']');
-        }
-        out.push_str("},\"operations\":[");
-        for (op_position, operation) in manifest.operations.iter().enumerate() {
-            if op_position != 0 {
-                out.push(',');
-            }
-            out.push('"');
-            push_json_escaped(&mut out, operation);
-            out.push('"');
-        }
-        out.push_str("],\"commands\":{");
-        for (command_position, command) in ["test", "verify", "context"].iter().enumerate() {
-            if command_position != 0 {
-                out.push(',');
-            }
-            out.push('"');
-            out.push_str(command);
-            out.push_str("\":\"");
-            if let Some(value) = manifest.command(command) {
-                push_json_escaped(&mut out, value);
-            }
-            out.push('"');
-        }
-        out.push_str("}}\n");
-    }
-    out.push_str("],\"dependencies\":[");
-    let mut dependency_items = Vec::new();
-    for dependency in manifests {
-        for raw in &dependency.dependencies {
-            let (to, via) = raw.split_once('@').unwrap_or((raw.as_str(), "contract"));
-            let mut item = String::from("{\"from\":\"");
-            push_json_escaped(&mut item, &dependency.id);
-            item.push_str("\",\"to\":\"");
-            push_json_escaped(&mut item, to);
-            item.push_str("\",\"via\":\"");
-            push_json_escaped(&mut item, via);
-            item.push_str("\"}");
-            dependency_items.push(item);
-        }
-    }
-    out.push_str(&dependency_items.join(","));
-    out.push_str("]}\n");
-    out
-}
-
-fn command_gen(args: &[String]) -> Result<(String, String), CliError> {
-    let check = args.iter().any(|item| item == "--check");
-    let root = root_dir()?;
-    let manifests = discover()?;
-    let index = index_payload(&manifests);
-    let mut expected: Vec<(PathBuf, String)> = vec![(root.join("index.json"), index)];
-    for manifest in &manifests {
-        for verb in &manifest.golden {
-            let golden = golden_payload(&root, manifest, verb)?;
-            expected.push((golden_path(&root, manifest, verb), golden.clone()));
-            expected.push((
-                sidecar_path(&root, manifest, verb),
-                sidecar_payload(&golden, manifest, verb),
-            ));
-        }
-    }
-    let mut generated = 0usize;
-    for (path, payload) in expected {
-        if check {
-            let current = fs::read(&path).unwrap_or_default();
-            if current != payload.as_bytes() {
-                return Err(CliError::new(
-                    "gen.only_path",
-                    format!("Derivado divergente: {}", path.display()),
-                    "Rode `repo gen` para regenerar; nunca edite derivados à mão.",
-                )
-                .with_exit(4));
-            }
-        } else {
-            if let Some(parent) = path.parent() {
-                fs::create_dir_all(parent)?;
-            }
-            fs::write(&path, payload.as_bytes())?;
-            generated += 1;
-        }
-    }
-    let data = format!(
-        "{{\"generated\":{generated},\"modules\":{},\"check\":{}}}",
-        manifests.len(),
-        check
-    );
-    Ok(("gen".to_string(), data))
-}
-
-fn command_index(args: &[String]) -> Result<(String, String), CliError> {
-    let check = args.iter().any(|item| item == "--check");
-    let all = args.iter().any(|item| item == "--all");
-    if !all && !check {
-        return Err(CliError::new(
-            "repo.scope",
-            "Varredura global exige --all.",
-            "Use `repo index --all` ou `repo index --check`.",
-        ));
-    }
-    let root = root_dir()?;
-    let manifests = discover()?;
-    let payload = index_payload(&manifests);
-    if check {
-        let current = fs::read(root.join("index.json")).unwrap_or_default();
-        if current != payload.as_bytes() {
-            return Err(CliError::new(
-                "index.fresh",
-                "Índice divergente dos manifestos.",
-                "Rode `repo index --all`.",
-            )
-            .with_exit(4));
-        }
-    } else {
-        fs::write(root.join("index.json"), payload.as_bytes())?;
-    }
-    Ok((
-        "index".to_string(),
-        format!("{{\"manifestsHash\":\"{}\"}}", manifests_hash(&manifests)),
-    ))
-}
-
-fn selected_manifest<'a>(
-    manifests: &'a [Manifest],
-    args: &[String],
-) -> Result<&'a Manifest, CliError> {
-    let selected = args
-        .iter()
-        .find_map(|item| item.strip_prefix("module="))
-        .ok_or_else(|| {
-            CliError::new(
-                "repo.scope",
-                "module ausente.",
-                "Passe module=<id> ou module=<token>.",
-            )
-        })?;
-    let options = manifests
-        .iter()
-        .map(|item| item.id.clone())
-        .collect::<Vec<_>>();
-    manifests
-        .iter()
-        .find(|item| item.id == selected || item.token == selected)
-        .ok_or_else(|| {
-            CliError::new(
-                "unmatched.module",
-                format!("Módulo fora do conjunto: {selected}"),
-                format!(
-                    "Módulos válidos: {}. {}",
-                    options.join(", "),
-                    suggest(selected, &options)
-                ),
-            )
-        })
-}
-
-fn suggest(input: &str, options: &[String]) -> String {
-    let normalized = normalize(input);
-    let mut best: Option<(usize, &String)> = None;
-    for option in options {
-        let distance = levenshtein(&normalized, &normalize(option), 24);
-        match best {
-            Some((current, _)) if distance >= current => {}
-            _ => best = Some((distance, option)),
-        }
-    }
-    match best {
-        Some((distance, option)) if distance * 2 <= option.len() => format!("Sugestão: {option}."),
-        _ => String::from("Sem sugestão determinística."),
-    }
-}
-
-fn normalize(raw: &str) -> String {
-    raw.to_lowercase()
-        .chars()
-        .filter(|character| !matches!(character, ':' | '-' | '_'))
-        .collect()
-}
-
-fn levenshtein(left: &str, right: &str, limit: usize) -> usize {
-    let left_chars = left.chars().collect::<Vec<_>>();
-    let right_chars = right.chars().collect::<Vec<_>>();
-    let mut previous = (0..=right_chars.len()).collect::<Vec<_>>();
-    for (row, left_char) in left_chars.iter().enumerate() {
-        let mut current = vec![row + 1];
-        for (column, right_char) in right_chars.iter().enumerate() {
-            let substitute = previous[column] + usize::from(left_char != right_char);
-            let insert = current[column] + 1;
-            let delete = previous[column + 1] + 1;
-            current.push(substitute.min(insert).min(delete));
-        }
-        previous = current;
-    }
-    let distance = previous[right_chars.len()];
-    if distance > limit {
-        limit + 1
-    } else {
-        distance
-    }
-}
-
-fn ctx_text(root: &Path, manifest: &Manifest, full: bool) -> Result<CtxPackage, CliError> {
-    let mut included = Vec::new();
-    let mut dropped = Vec::new();
-    let closing = format!("repo verify module={} --strict\n", manifest.id);
-    let budget = BUDGET_CTX.saturating_sub(closing.len() + 16);
-    const REASON: &str = "meio: agente sem memória; população: integradores; use --full-content";
-    let summary = format!(
-        "# semantic-contract (derivado de css_auy::semantic)\nnature: {}\nstatus: {}\noperations: {}\nprojections: {}\n",
-        NATURES
-            .iter()
-            .map(|item| item.as_str())
-            .collect::<Vec<_>>()
-            .join(","),
-        STATUSES
-            .iter()
-            .map(|item| item.as_str())
-            .collect::<Vec<_>>()
-            .join(","),
-        OPERATIONS
-            .iter()
-            .map(|item| item.id)
-            .collect::<Vec<_>>()
-            .join(","),
-        PROJECTORS
-            .iter()
-            .map(|item| item.as_str())
-            .collect::<Vec<_>>()
-            .join(",")
-    );
-    let mut output = summary;
-    let mut used = output.len();
-    included.push("semantic-contract".to_string());
-    for raw in &manifest.read_first {
-        let path = if raw == "MODULE.md" {
-            manifest.path.clone()
-        } else {
-            safe_path(root, raw)?
-        };
-        let content = fs::read_to_string(&path)?;
-        let header = format!("# {raw}\n");
-        let mut slice = content.as_str();
-        if used + header.len() + slice.len() > budget {
-            if full {
-                dropped.push(format!("{raw}: fora do orçamento; {REASON}"));
-                continue;
-            }
-            let remaining = budget.saturating_sub(used + header.len());
-            if remaining < 256 {
-                dropped.push(format!("{raw}: fora do orçamento; {REASON}"));
-                continue;
-            }
-            slice = truncate_utf8(slice, remaining);
-            dropped.push(format!("{raw}: cortado a {remaining} bytes; {REASON}"));
-        }
-        used += header.len() + slice.len() + 1;
-        included.push(raw.clone());
-        output.push_str(&header);
-        output.push_str(slice);
-        output.push('\n');
-    }
-    output.push_str(&closing);
-    Ok((output, included, dropped))
-}
-
-fn command_ctx(args: &[String]) -> Result<(String, String), CliError> {
-    let manifests = discover()?;
-    let manifest = selected_manifest(&manifests, args)?;
-    let root = root_dir()?;
-    let full = args.iter().any(|item| item == "--full-content");
-    let (text, included, dropped) = ctx_text(&root, manifest, full)?;
-    let data = format!(
-        "{{\"module\":\"{}\",\"bytes\":{},\"included\":{},\"dropped\":{},\"reason\":{},\"package\":{}}}",
-        manifest.id,
-        text.len(),
-        json_array(&included),
-        json_array(&dropped),
-        if dropped.is_empty() {
-            "null".to_string()
-        } else {
-            json_string_value(&dropped.join("; "))
-        },
-        json_string_value(&text)
-    );
-    Ok(("ctx".to_string(), data))
-}
-
-fn json_array(items: &[String]) -> String {
-    let mut out = String::from("[");
-    for (position, item) in items.iter().enumerate() {
-        if position != 0 {
-            out.push(',');
-        }
-        out.push_str(&json_string_value(item));
-    }
-    out.push(']');
-    out
-}
-
-fn json_string_value(raw: &str) -> String {
-    let mut out = String::from("\"");
-    push_json_escaped(&mut out, raw);
-    out.push('"');
-    out
-}
-
-fn truncate_utf8(raw: &str, cap: usize) -> &str {
-    if raw.len() <= cap {
-        return raw;
-    }
-    let mut end = cap;
-    while end > 0 && !raw.is_char_boundary(end) {
-        end -= 1;
-    }
-    &raw[..end]
-}
-
-fn split_argv(command: &str) -> Vec<String> {
-    command.split_whitespace().map(str::to_string).collect()
-}
-
-fn command_resolves(program: &str, root: &Path) -> bool {
-    if program.contains('/') {
-        let candidate = if let Some(stripped) = program.strip_prefix("./") {
-            root.join(stripped)
-        } else {
-            PathBuf::from(program)
-        };
-        return candidate.is_file();
-    }
-    env::var_os("PATH").is_some_and(|paths| {
-        env::split_paths(&paths).any(|directory| directory.join(program).is_file())
-    })
-}
-
-fn run_captured(
-    program: &str,
-    args: &[String],
-    root: &Path,
-) -> Result<(bool, String, String), CliError> {
-    let output = Command::new(program)
-        .args(args)
-        .current_dir(root)
-        .stdout(Stdio::piped())
-        .stderr(Stdio::piped())
-        .output()?;
-    Ok((
-        output.status.success(),
-        String::from_utf8_lossy(&output.stdout).into_owned(),
-        String::from_utf8_lossy(&output.stderr).into_owned(),
-    ))
-}
-
-fn cargo_test_ok(args: &[&str], root: &Path) -> bool {
-    let owned = args.iter().map(|item| item.to_string()).collect::<Vec<_>>();
-    run_captured("cargo", &owned, root).is_ok_and(|(ok, _, _)| ok)
-}
-
-fn cargo_test_counts(args: &[&str], root: &Path) -> (bool, usize) {
-    let owned = args.iter().map(|item| item.to_string()).collect::<Vec<_>>();
-    match run_captured("cargo", &owned, root) {
-        Ok((ok, stdout, _)) => {
-            let tests = stdout
-                .lines()
-                .filter_map(|line| line.strip_prefix("test result: ok. "))
-                .filter_map(|line| line.split_whitespace().next())
-                .filter_map(|count| count.parse::<usize>().ok())
-                .sum();
-            (ok, tests)
-        }
-        Err(_) => (false, 0),
-    }
-}
-
-fn git_changed_names(root: &Path) -> BTreeSet<String> {
-    let mut names = BTreeSet::new();
-    let commands: [&[&str]; 4] = [
-        &["diff", "--name-only", "HEAD"],
-        &["diff", "--cached", "--name-only", "HEAD"],
-        &["show", "--pretty=format:", "--name-only", "HEAD"],
-        &["ls-files", "--others", "--exclude-standard"],
-    ];
-    for command in commands {
-        let owned = command
-            .iter()
-            .map(|item| item.to_string())
-            .collect::<Vec<_>>();
-        if let Ok((_, stdout, _)) = run_captured("git", &owned, root) {
-            for line in stdout.lines() {
-                names.insert(line.to_string());
-            }
-        }
-    }
-    names
-}
-
-fn contains_forbidden_default(content: &str) -> bool {
-    [
-        "SystemTime::",
-        "Instant::now",
-        "rand::",
-        "thread_rng",
-        "std::fs::",
-        "File::open",
-        "std::env::",
-        "resolve(",
-        "Instance::",
-        "SELECT ",
-        "DELETE FROM",
-    ]
-    .iter()
-    .any(|pattern| content.contains(pattern))
-}
-
-fn command_test(args: &[String]) -> Result<(String, String), CliError> {
-    let manifests = discover()?;
-    let manifest = selected_manifest(&manifests, args)?;
-    let command = manifest.command("test").ok_or_else(|| {
-        CliError::new(
-            "commands.live",
-            "Comando de teste ausente no manifesto.",
-            "Declare commands.test.",
-        )
-    })?;
-    let argv = split_argv(command);
-    let program = argv.first().ok_or_else(|| {
-        CliError::new("commands.live", "Comando vazio.", "Declare commands.test.")
-    })?;
-    let root = root_dir()?;
-    if !command_resolves(program, &root) {
-        return Err(CliError::new(
-            "commands.live",
-            format!("Comando não resolve: {program}"),
-            "Corrija commands.test no manifesto.",
-        )
-        .with_exit(3));
-    }
-    let (ok, _, stderr) = run_captured(program, &argv[1..], &root)?;
-    if !ok {
-        if !stderr.is_empty() {
-            eprintln!("{stderr}");
-        }
-        return Err(CliError::new(
-            "repo.test",
-            "Testes do módulo falharam.",
-            "Corrija a falha e rode o comando novamente.",
-        )
-        .with_exit(4));
-    }
-    Ok((
-        "test".to_string(),
-        format!("{{\"module\":\"{}\",\"status\":\"pass\"}}", manifest.id),
-    ))
-}
-
-fn all_gates(include_conditional: bool) -> Vec<&'static str> {
-    let mut gates = BASE_GATES.to_vec();
-    if include_conditional {
-        gates.extend_from_slice(&CONDITIONAL_GATES);
-    }
-    gates
-}
-
-fn command_verify(args: &[String]) -> Result<(String, String), CliError> {
-    let strict = args.iter().any(|item| item == "--strict");
-    let all = args.iter().any(|item| item == "--all");
-    let manifests = discover()?;
-    let targets: Vec<&Manifest> = if all {
-        manifests.iter().collect()
-    } else {
-        vec![selected_manifest(&manifests, args)?]
-    };
-    let root = root_dir()?;
-    let mut reports = Vec::new();
-    let mut errors = Vec::new();
-    let mut failed = 0usize;
-    for manifest in targets {
-        let gates = verify_module(&root, &manifests, manifest);
-        for item in gates.iter().filter(|item| item.status == "fail") {
-            failed += 1;
-            errors.push(format!(
-                "{{\"code\":\"gate.failed\",\"message\":{},\"reproduce\":{},\"hint\":{},\"retryable\":false,\"id\":{},\"module\":{}}}",
-                json_string_value(&format!("gate {} falhou em {}", item.id, item.file)),
-                json_string_value(manifest.command("verify").unwrap_or("./run.sh verify --strict")),
-                json_string_value(&item.hint),
-                json_string_value(item.id),
-                json_string_value(&manifest.id)
-            ));
-        }
-        reports.push(format!(
-            "{{\"module\":\"{}\",\"gates\":[{}]}}",
-            manifest.id,
-            gates.iter().map(gate_json).collect::<Vec<_>>().join(",")
-        ));
-    }
-    let data = format!(
-        "{{\"processed\":{},\"failed\":{},\"errors\":[{}],\"strict\":{},\"modules\":[{}]}}",
-        reports.len(),
-        failed,
-        errors.join(","),
-        strict,
-        reports.join(",")
-    );
-    if strict && failed > 0 {
-        emit(&envelope("verify", &data, None, &[]));
-        std::process::exit(4);
-    }
-    Ok(("verify".to_string(), data))
-}
-
-fn gate_json(item: &Gate) -> String {
-    let mut out = String::from("{\"id\":\"");
-    out.push_str(item.id);
-    out.push_str("\",\"status\":\"");
-    out.push_str(item.status);
-    out.push_str("\",\"file\":\"");
-    push_json_escaped(&mut out, &item.file);
-    out.push_str("\",\"line\":");
-    out.push_str(&item.line.to_string());
-    out.push_str(",\"hint\":\"");
-    push_json_escaped(&mut out, &item.hint);
-    out.push_str("\",\"ms\":");
-    out.push_str(&item.ms.to_string());
-    out.push('}');
-    out
-}
-
-fn verify_module(root: &Path, manifests: &[Manifest], manifest: &Manifest) -> Vec<Gate> {
-    let mut out = Vec::new();
-    let manifest_file = manifest
-        .path
-        .strip_prefix(root)
-        .unwrap_or(&manifest.path)
-        .display()
-        .to_string();
-    out.push(gate(
-        "manifest.valid",
-        &manifest_file,
-        !manifest.owner.is_empty() && !manifest.invariants.is_empty(),
-        "owner e invariants são obrigatórios.",
-        Instant::now(),
-    ));
-
-    let tokens = manifests
-        .iter()
-        .filter(|item| item.token == manifest.token)
-        .count();
-    out.push(gate(
-        "token.unique",
-        &manifest_file,
-        tokens == 1,
-        "Escolha um token canônico e atualize o índice.",
-        Instant::now(),
-    ));
-
-    let declared = manifest.contracts.iter().cloned().collect::<BTreeSet<_>>();
-    let mut undeclared = Vec::new();
-    for source in walk_rs(&root.join("crates").join(&manifest.id).join("src")) {
-        let relative = source
-            .strip_prefix(root)
-            .unwrap_or(&source)
-            .display()
-            .to_string();
-        if let Ok(content) = fs::read_to_string(&source)
-            && content
-                .lines()
-                .any(|line| line.trim_start().starts_with("pub "))
-            && !declared.contains(&relative)
-        {
-            undeclared.push(relative);
-        }
-    }
-    out.push(gate(
-        "surface.exports",
-        &manifest_file,
-        undeclared.is_empty(),
-        &format!("Declare em public.contracts: {}", undeclared.join(", ")),
-        Instant::now(),
-    ));
-
-    let cargo = root.join("crates").join(&manifest.id).join("Cargo.toml");
-    let cargo_text = fs::read_to_string(&cargo).unwrap_or_default();
-    let mut leaked = Vec::new();
-    if manifest.id == "css-auy" {
-        let mut in_dependencies = false;
-        for line in cargo_text.lines() {
-            let trimmed = line.trim();
-            if trimmed == "[dependencies]" {
-                in_dependencies = true;
-                continue;
-            }
-            if trimmed.starts_with('[') {
-                in_dependencies = false;
-            }
-            if in_dependencies && trimmed.contains('=') && !trimmed.contains("optional = true") {
-                leaked.push(
-                    trimmed
-                        .split('=')
-                        .next()
-                        .unwrap_or_default()
-                        .trim()
-                        .to_string(),
-                );
-            }
-        }
-    }
-    out.push(gate(
-        "boundary.imports",
-        "crates/css-auy/Cargo.toml",
-        leaked.is_empty(),
-        "Dependência opcional vazou para a árvore normal.",
-        Instant::now(),
-    ));
-
-    let sources = manifest.source_files(root);
-    let sql = sources.iter().any(|path| {
-        fs::read_to_string(path)
-            .unwrap_or_default()
-            .lines()
-            .any(|line| {
-                let upper = line.to_uppercase();
-                (upper.trim_start().starts_with("SELECT ") && !upper.contains("=>"))
-                    || upper.contains("DELETE FROM ")
-                    || (upper.contains("INSERT INTO ") && upper.contains(" VALUES "))
-                    || (upper.contains("UPDATE ") && upper.contains(" SET "))
-            })
-    });
-    out.push(gate(
-        "boundary.data",
-        &manifest_file,
-        !sql && manifest.tables.is_empty(),
-        "Nenhuma tabela é declarada neste módulo.",
-        Instant::now(),
-    ));
-
-    let proofs = manifest.role("proof");
-    let cases = manifest.role("use_case");
-    let located = proofs.iter().all(|item| {
-        safe_path(root, item)
-            .map(|path| path.is_file())
-            .unwrap_or(false)
-    }) && cases.iter().all(|item| {
-        safe_path(root, item)
-            .map(|path| path.is_file())
-            .unwrap_or(false)
-    });
-    out.push(gate(
-        "test.located",
-        &manifest_file,
-        located,
-        "Todo caso de uso precisa de prova localizada.",
-        Instant::now(),
-    ));
-
-    let test_command = manifest.command("test").unwrap_or_default();
-    let test_argv = split_argv(test_command);
-    let test_live = test_argv.first().is_some_and(|program| {
-        command_resolves(program, root)
-            && run_captured(program, &test_argv[1..], root).is_ok_and(|(ok, _, _)| ok)
-    });
-    let live = ["verify", "context"].iter().all(|name| {
-        manifest.command(name).is_some_and(|value| {
-            split_argv(value)
-                .first()
-                .is_some_and(|program| command_resolves(program, root))
-        })
-    }) && test_live;
-    out.push(gate(
-        "commands.live",
-        &manifest_file,
-        live,
-        "Corrija os comandos do manifesto; teste declarado deve passar.",
-        Instant::now(),
-    ));
-
-    let expected_verify = format!("./run.sh verify module={} --strict", manifest.id);
-    let changed = git_changed_names(root);
-    let decisions_ok = manifest.decisions.iter().all(|id| {
-        let relative = format!("decisions/{id}.md");
-        root.join(&relative).is_file() && changed.contains(&relative)
-    });
-    let golden_ok = manifest
-        .golden
-        .iter()
-        .all(|verb| sidecar_path(root, manifest, verb).is_file());
-    out.push(gate(
-        "verify.only_gate",
-        &manifest_file,
-        manifest.command("verify") == Some(expected_verify.as_str()) && decisions_ok && golden_ok,
-        "Decisões e sidecars devem estar no mesmo diff.",
-        Instant::now(),
-    ));
-
-    let (ctx, included, dropped) = ctx_text(root, manifest, false).unwrap_or_default();
-    let disclosure_ok = dropped
-        .iter()
-        .all(|item| item.contains("meio:") && item.contains("população:"))
-        && manifest.read_first.iter().all(|item| {
-            included.contains(item)
-                || dropped
-                    .iter()
-                    .any(|note| note.starts_with(&format!("{item}:")))
-        });
-    out.push(gate(
-        "ctx.always_verifies",
-        &manifest_file,
-        ctx.len() <= BUDGET_CTX
-            && ctx.trim_end().ends_with(&format!(
-                "repo verify module={} --strict",
-                manifest.id
-            ))
-            && disclosure_ok,
-        "ctx deve caber no orçamento, terminar em verify e declarar cada corte por meio e população.",
-        Instant::now(),
-    ));
-
-    let fresh = fs::read(root.join("index.json")).unwrap_or_default()
-        == index_payload(manifests).as_bytes();
-    out.push(gate(
-        "index.fresh",
-        "index.json",
-        fresh,
-        "Rode `repo index --all`.",
-        Instant::now(),
-    ));
-
-    let index_ok = fs::read(root.join("index.json")).unwrap_or_default()
-        == index_payload(manifests).as_bytes();
-    let golden_ok = manifest.golden.iter().all(|verb| {
-        let expected = golden_payload(root, manifest, verb).unwrap_or_default();
-        fs::read(golden_path(root, manifest, verb)).unwrap_or_default() == expected.as_bytes()
-            && fs::read(sidecar_path(root, manifest, verb)).unwrap_or_default()
-                == sidecar_payload(&expected, manifest, verb).as_bytes()
-    });
-    out.push(gate(
-        "gen.only_path",
-        "index.json",
-        index_ok && golden_ok,
-        "Rode `repo gen`; não edite derivados.",
-        Instant::now(),
-    ));
-
-    let deterministic = cases.iter().all(|item| {
-        let path = safe_path(root, item).unwrap_or(root.join(item));
-        fs::read_to_string(path).is_ok_and(|content| !contains_forbidden_default(&content))
-    });
-    out.push(gate(
-        "determinism.injected",
-        &manifest_file,
-        deterministic,
-        "Injete relógio, id e I/O no papel mundo.",
-        Instant::now(),
-    ));
-
-    let symbols: Vec<&str> = match manifest.id.as_str() {
-        "css-auy" => vec![
-            "pub fn new",
-            "code:",
-            "reproduce:",
-            "pub fn reproduce",
-            "hint:",
-            "retryable:",
-            "pub fn to_json",
-        ],
-        "css-auy-macros-core" | "css-auy-macros" => vec![
-            "pub enum ParseError",
-            "pub const fn code",
-            "pub const fn message",
-            "pub const fn reproduce",
-            "pub const fn hint",
-            "pub const fn retryable",
-        ],
-        _ => Vec::new(),
-    };
-    let declared =
-        !manifest.errors.is_empty() || (manifest.operations.is_empty() && symbols.is_empty());
-    let declared = declared
-        && manifest.errors.iter().all(|item| {
-            let path = safe_path(root, item).unwrap_or(root.join(item));
-            fs::read_to_string(path)
-                .is_ok_and(|content| symbols.iter().all(|key| content.contains(key)))
-        });
-    let executed = match manifest.id.as_str() {
-        "css-auy" => cargo_test_ok(
-            &["test", "-q", "-p", "css-auy", "--lib", "--locked", "error"],
-            root,
+fn gate_meta(id: &str) -> (&'static str, &'static str) {
+    match id {
+        "manifest.valid" => (
+            "MODULE.md declara identidade, adoção, contratos e invariantes",
+            "não prova que o módulo atende à população",
         ),
-        "css-auy-macros-core" | "css-auy-macros" => cargo_test_ok(
-            &[
-                "test",
-                "-q",
-                "-p",
-                "css-auy-macros-core",
-                "--lib",
-                "--locked",
-                "structured_error",
-            ],
-            root,
+        "token.unique" => (
+            "token do módulo é único e explícito",
+            "não prova unicidade global entre repositórios",
         ),
-        _ => true,
-    };
-    out.push(gate(
-        "errors.structured",
-        &manifest_file,
-        declared && executed,
-        "Todo erro público precisa de code, message, reproduce, hint e retryable, com teste executado.",
-        Instant::now(),
-    ));
-
-    let registry = OPERATIONS
-        .iter()
-        .map(|operation| operation.id)
-        .collect::<BTreeSet<_>>();
-    let operations_ok = !manifest.operations.is_empty()
-        && manifest.operations.len() <= 8
-        && manifest.operations.iter().collect::<BTreeSet<_>>().len() == manifest.operations.len()
-        && (manifest.id != "css-auy"
-            || manifest
-                .operations
-                .iter()
-                .all(|item| registry.contains(item.as_str())))
-        && cargo_test_ok(
-            &[
-                "test",
-                "-q",
-                "-p",
-                "css-auy-repo",
-                "--locked",
-                "unknown_operation_fails_loud",
-            ],
-            root,
-        )
-        && manifest.events.is_empty();
-    out.push(gate(
-        "dispatch.fail_loud",
-        &manifest_file,
-        operations_ok,
-        "Operações canônicas e únicas, eventos fechados; fora do registro falha antes de agir.",
-        Instant::now(),
-    ));
-
-    let (ctx_for_secrets, _, _) = ctx_text(root, manifest, false).unwrap_or_default();
-    let mut secrets_clean = !contains_secret(&ctx_for_secrets);
-    for verb in &manifest.golden {
-        for path in [
-            golden_path(root, manifest, verb),
-            sidecar_path(root, manifest, verb),
-        ] {
-            if let Ok(content) = fs::read_to_string(path)
-                && contains_secret(&content)
-            {
-                secrets_clean = false;
-            }
-        }
-    }
-    out.push(gate(
-        "secrets.absent",
-        "ctx + golden/",
-        secrets_clean,
-        "Remova ator/token de ctx e golden; value_echoed:false; saídas grandes viram sha256 + fixture.",
-        Instant::now(),
-    ));
-    let semantic_contract = cargo_test_ok(
-        &[
-            "test",
-            "-q",
-            "-p",
-            "css-auy",
-            "--lib",
-            "--locked",
-            "semantic::tests",
-        ],
-        root,
-    );
-    out.push(gate(
-        "semantic.contract",
-        "crates/css-auy/src/semantic.rs",
-        semantic_contract,
-        "Nó exige cinco campos, enums fechados e estado observável.",
-        Instant::now(),
-    ));
-    let exhaustive = cargo_test_ok(
-        &[
-            "test",
-            "-q",
-            "-p",
-            "css-auy",
-            "--test",
-            "aioa",
-            "--locked",
-            "projections",
-        ],
-        root,
-    );
-    out.push(gate(
-        "semantic.exhaustive",
-        "crates/css-auy/src/semantic.rs",
-        exhaustive,
-        "Registre um projetor derivado de semantic antes de aceitar novo kind.",
-        Instant::now(),
-    ));
-    let evidence_ok = manifest.decisions.iter().any(|id| {
-        let relative = format!("decisions/{id}.md");
-        changed.contains(&relative)
-            && fs::read_to_string(root.join(&relative)).is_ok_and(|text| {
-                text.contains("Escolha:")
-                    && text.contains("Divergência:")
-                    && text.contains("Prova:")
-                    && (text.contains("cargo") || text.contains("./run.sh"))
-            })
-    });
-    out.push(gate(
-        "evidence.semantic",
-        "decisions/",
-        evidence_ok,
-        "Ligue divergência, decisão e comando de prova à ADR no mesmo diff.",
-        Instant::now(),
-    ));
-    out
-}
-
-fn contains_secret(raw: &str) -> bool {
-    if raw.contains("/home/") || raw.contains("/tmp/") || raw.contains("/Users/") {
-        return true;
-    }
-    for token in [
-        "sk-",
-        "bearer ",
-        "password=",
-        "secret=",
-        "-----BEGIN",
-        "http://",
-        "https://",
-    ] {
-        if raw.to_lowercase().contains(token) {
-            return true;
-        }
-    }
-    for word in raw.split_whitespace() {
-        if let Some((local, domain)) = word.split_once('@')
-            && !local.is_empty()
-            && domain.contains('.')
-        {
-            return true;
-        }
-    }
-    looks_like_uuid(raw)
-}
-
-fn looks_like_uuid(raw: &str) -> bool {
-    for candidate in raw.split(|character: char| !character.is_ascii_hexdigit() && character != '-')
-    {
-        let parts = candidate.split('-').collect::<Vec<_>>();
-        if parts.len() != 5 {
-            continue;
-        }
-        let lengths = [8_usize, 4, 4, 4, 12];
-        if parts.iter().zip(lengths).all(|(part, length)| {
-            part.len() == length && part.chars().all(|character| character.is_ascii_hexdigit())
-        }) {
-            return true;
-        }
-    }
-    false
-}
-
-fn walk_rs(directory: &Path) -> Vec<PathBuf> {
-    let mut out = Vec::new();
-    let Ok(entries) = fs::read_dir(directory) else {
-        return out;
-    };
-    let mut entries = entries.filter_map(Result::ok).collect::<Vec<_>>();
-    entries.sort_by_key(|entry| entry.path());
-    for entry in entries {
-        let path = entry.path();
-        if path.is_dir() {
-            out.extend(walk_rs(&path));
-        } else if path.extension() == Some(OsStr::new("rs")) {
-            out.push(path);
-        }
-    }
-    out
-}
-
-fn semantic_failure(error: SemanticError) -> CliError {
-    CliError::new(error.code(), error.message(), error.hint())
-}
-
-fn projection_options() -> Vec<String> {
-    PROJECTORS
-        .iter()
-        .map(|kind| kind.as_str().to_string())
-        .collect()
-}
-
-fn selected_or_first<'a>(
-    manifests: &'a [Manifest],
-    args: &[String],
-) -> Result<&'a Manifest, CliError> {
-    if args.iter().any(|item| item.starts_with("module=")) {
-        selected_manifest(manifests, args)
-    } else {
-        manifests
-            .first()
-            .ok_or_else(|| CliError::new("manifest.missing", "Nenhum módulo.", "Rode repo gen."))
-    }
-}
-
-fn requested_projection(args: &[String]) -> Result<String, CliError> {
-    let mut kind = String::from("semantic");
-    let mut items = args.iter();
-    while let Some(item) = items.next() {
-        if item == "--projection" {
-            kind = items
-                .next()
-                .ok_or_else(|| {
-                    CliError::new(
-                        "unmatched.projection",
-                        "Projeção ausente.",
-                        "Passe --projection=<kind> ou --projection <kind>.",
-                    )
-                })?
-                .clone();
-        } else if let Some(value) = item.strip_prefix("--projection=") {
-            kind = value.to_string();
-        }
-    }
-    Ok(kind)
-}
-
-fn ensure_unambiguous_operation(
-    manifests: &[Manifest],
-    args: &[String],
-    requested: &str,
-) -> Result<(), CliError> {
-    let owners = manifests
-        .iter()
-        .filter(|item| item.operations.iter().any(|name| name == requested))
-        .map(|item| item.id.as_str())
-        .collect::<Vec<_>>();
-    if owners.len() > 1 && !args.iter().any(|item| item.starts_with("module=")) {
-        return Err(CliError::new(
-            "unmatched.operation",
-            format!("Operação ambígua: {requested}"),
-            format!("Passe module=<id>. Donos: {}", owners.join(", ")),
-        ));
-    }
-    Ok(())
-}
-
-fn run_projection<'a>(
-    manifests: &'a [Manifest],
-    args: &[String],
-    requested: &str,
-    kind: &str,
-) -> Result<(&'a Manifest, &'static Operation, String), CliError> {
-    ensure_unambiguous_operation(manifests, args, requested)?;
-    let manifest = selected_or_first(manifests, args)?;
-    let operation = find_operation(requested).ok_or_else(|| {
-        let options = OPERATIONS
-            .iter()
-            .map(|item| item.id.to_string())
-            .collect::<Vec<_>>();
-        CliError::new(
-            "unmatched.operation",
-            format!("Operação desconhecida: {requested}"),
-            format!(
-                "Operações válidas: {}. {}",
-                options.join(", "),
-                suggest(requested, &options)
-            ),
-        )
-    })?;
-    let projector = ProjectionKind::parse(kind).map_err(semantic_failure)?;
-    let node = SemanticNode::new(
-        format!("{}.{}", manifest.id, operation.id),
-        operation.name,
-        Nature::Action,
-        format!("op:{}", operation.id),
-        "pt-BR",
-    )
-    .map_err(semantic_failure)?
-    .with_status(Status::Saved);
-    Ok((manifest, operation, project(projector, &node)))
-}
-
-fn command_run(args: &[String]) -> Result<(String, String), CliError> {
-    let manifests = discover()?;
-    let requested = args
-        .iter()
-        .find_map(|item| item.strip_prefix("op="))
-        .ok_or_else(|| {
-            CliError::new(
-                "unmatched.operation",
-                "op ausente.",
-                "Passe op=<id> do registro fechado.",
-            )
-        })?;
-    let kind = requested_projection(args)?;
-    let options = projection_options();
-    if !options.contains(&kind) {
-        return Err(CliError::new(
-            "unmatched.projection",
-            format!("Projeção fora do registro: {kind}"),
-            format!("Projeções válidas: {}", options.join(", ")),
-        ));
-    }
-    let (_, operation, projection) = run_projection(&manifests, args, requested, &kind)?;
-    let dry_run = args.iter().any(|item| item == "--dry-run");
-    let data = format!(
-        "{{\"operation\":\"{}\",\"projection\":\"{}\",\"dry_run\":{},\"output\":{}}}",
-        operation.id,
-        projector_name(&kind)?,
-        dry_run,
-        json_string_value(&projection)
-    );
-    Ok(("run".to_string(), data))
-}
-
-fn projector_name(kind: &str) -> Result<&'static str, CliError> {
-    ProjectionKind::parse(kind)
-        .map(ProjectionKind::as_str)
-        .map_err(semantic_failure)
-}
-
-fn command_demo(_args: &[String]) -> Result<(String, String), CliError> {
-    let manifests = discover()?;
-    let (_, _, projection) = run_projection(&manifests, &[], "render", "semantic")?;
-    Ok(("demo".to_string(), projection))
-}
-
-fn command_golden(args: &[String]) -> Result<(String, String), CliError> {
-    let manifests = discover()?;
-    let manifest = selected_or_first(&manifests, args)?;
-    let verb = args
-        .iter()
-        .find_map(|item| item.strip_prefix("trace="))
-        .map(str::to_string)
-        .or_else(|| manifest.golden.first().cloned())
-        .ok_or_else(|| {
-            CliError::new("unmatched.trace", "trace ausente.", "Passe trace=<verbo>.")
-        })?;
-    if !manifest.golden.contains(&verb) {
-        return Err(CliError::new(
-            "unmatched.trace",
-            format!("Trace fora do registro: {verb}"),
-            format!("Traces válidos: {}", manifest.golden.join(", ")),
-        ));
-    }
-    Ok((
-        "golden".to_string(),
-        golden_payload(&root_dir()?, manifest, &verb)?,
-    ))
-}
-
-fn command_replay(args: &[String]) -> Result<(String, String), CliError> {
-    let manifests = discover()?;
-    let manifest = selected_manifest(&manifests, args)?;
-    let verb = args
-        .iter()
-        .find_map(|item| item.strip_prefix("trace="))
-        .ok_or_else(|| {
-            CliError::new("unmatched.trace", "trace ausente.", "Passe trace=<verbo>.")
-        })?;
-    let sidecar =
-        fs::read_to_string(sidecar_path(&root_dir()?, manifest, verb)).unwrap_or_default();
-    if sidecar.is_empty() {
-        return Err(CliError::new(
-            "policy.mismatch",
-            "Trilha selada ausente.",
-            "Rode `repo gen` antes de replay.",
-        )
-        .with_exit(3));
-    }
-    if !sidecar.contains(&format!("\"format\":\"{FORMAT}\"")) {
-        return Err(CliError::new(
-            "ast.version",
-            "Versão de sidecar desconhecida.",
-            "Rode `repo gen` com a versão atual.",
-        )
-        .with_exit(8));
-    }
-    let golden = golden_payload(&root_dir()?, manifest, verb)?;
-    let current = sha256(golden.as_bytes());
-    if !sidecar.contains(&format!("\"golden_sha256\":\"{current}\"")) {
-        return Err(CliError::new(
-            "ast.signature",
-            "Assinatura do golden divergente.",
-            "Rode `repo gen` ou reverta a edição manual.",
-        )
-        .with_exit(8));
-    }
-    Ok((
-        "replay".to_string(),
-        format!(
-            "{{\"module\":\"{}\",\"trace\":\"{}\",\"status\":\"replayed\"}}",
-            manifest.id, verb
+        "surface.exports" => (
+            "public.contracts coincide com a superfície reexportada",
+            "não compara assinaturas nem semver",
         ),
-    ))
-}
-
-fn command_measure(args: &[String]) -> Result<(String, String), CliError> {
-    let started = Instant::now();
-    let _ = args;
-    let manifests = discover()?;
-    let root = root_dir()?;
-    let index = index_payload(&manifests);
-    if fs::read(root.join("index.json")).unwrap_or_default() != index.as_bytes() {
-        return Err(CliError::new(
-            "index.fresh",
-            "Índice divergente antes da medição.",
-            "Rode `repo index --all`.",
-        )
-        .with_exit(4));
-    }
-    let batches: [&[&str]; 4] = [
-        &["test", "-q", "--locked", "-p", "css-auy-repo"],
-        &["test", "-q", "--locked", "-p", "css-auy", "--lib"],
-        &["test", "-q", "--locked", "-p", "css-auy", "--test", "aioa"],
-        &[
-            "test",
-            "-q",
-            "--locked",
-            "-p",
-            "css-auy-macros-core",
-            "--lib",
-        ],
-    ];
-    let mut tests_ok = true;
-    let mut tests = 0usize;
-    for batch in batches {
-        let (ok, passed) = cargo_test_counts(batch, &root);
-        tests_ok &= ok;
-        tests += passed;
-    }
-    let mut failures = 0usize;
-    let mut assertions = 0usize;
-    for manifest in &manifests {
-        let gates = verify_module(&root, &manifests, manifest);
-        assertions += gates.len();
-        failures += gates.iter().filter(|item| item.status == "fail").count();
-    }
-    let golden = golden_payload(&root, &manifests[0], &manifests[0].golden[0])?;
-    let elapsed = started.elapsed().as_millis();
-    let data = format!(
-        "{{\"language\":\"rust\",\"system\":\"css-auy\",\"status\":\"{}\",\"tests\":{},\"assertions\":{},\"gates\":{},\"golden_sha256\":\"{}\",\"elapsed_ms\":{},\"runner\":\"native\"}}",
-        if tests_ok && failures == 0 && tests > 0 {
-            "pass"
-        } else {
-            "fail"
-        },
-        tests,
-        assertions,
-        all_gates(true).len(),
-        sha256(golden.as_bytes()),
-        elapsed
-    );
-    Ok(("measure".to_string(), data))
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn base_gates_keep_the_canonical_order() {
-        assert_eq!(BASE_GATES.len(), 14);
-        assert_eq!(BASE_GATES[0], "manifest.valid");
-        assert_eq!(BASE_GATES[13], "dispatch.fail_loud");
-        assert_eq!(all_gates(false), BASE_GATES);
-        assert_eq!(all_gates(true).len(), 18);
-        assert_eq!(all_gates(true)[14], "secrets.absent");
-        assert_eq!(all_gates(true)[15], "semantic.contract");
-        assert_eq!(all_gates(true)[16], "semantic.exhaustive");
-        assert_eq!(all_gates(true)[17], "evidence.semantic");
-    }
-
-    #[test]
-    fn unknown_operation_fails_loud_with_a_deterministic_suggestion() {
-        assert_eq!(
-            suggest("rendr", &["render".to_string()]),
-            "Sugestão: render."
-        );
-        assert!(suggest("xyz", &["render".to_string()]).contains("Sem sugestão"));
-        let error = CliError::new("unmatched.operation", "desconhecida", "próximo passo");
-        assert!(error.to_json().ends_with("\",\"retryable\":false}"));
-    }
-
-    #[test]
-    fn ambiguous_operation_requires_an_explicit_module() {
-        let fake = |id: &str, operation: &str| Manifest {
-            path: PathBuf::new(),
-            bytes: Vec::new(),
-            id: id.to_string(),
-            token: id.to_string(),
-            name: id.to_string(),
-            owner: "dono".to_string(),
-            context: String::new(),
-            summary: String::new(),
-            contracts: Vec::new(),
-            operations: vec![operation.to_string()],
-            events: Vec::new(),
-            roles: Yaml::Null,
-            errors: Vec::new(),
-            tables: Vec::new(),
-            commands: Yaml::Null,
-            read_first: Vec::new(),
-            golden: Vec::new(),
-            dependencies: Vec::new(),
-            decisions: Vec::new(),
-            invariants: Vec::new(),
-        };
-        let manifests = vec![
-            fake("css-auy", "tw-validate"),
-            fake("css-auy-macros", "tw-validate"),
-        ];
-        assert!(ensure_unambiguous_operation(&manifests, &[], "tw-validate").is_err());
-        let scoped = vec!["module=css-auy".to_string()];
-        assert!(ensure_unambiguous_operation(&manifests, &scoped, "tw-validate").is_ok());
-    }
-
-    #[test]
-    fn projection_argument_accepts_both_canonical_forms() {
-        let spaced = vec!["--projection".to_string(), "voice".to_string()];
-        assert_eq!(requested_projection(&spaced).unwrap(), "voice");
-        let joined = vec!["--projection=cli".to_string()];
-        assert_eq!(requested_projection(&joined).unwrap(), "cli");
-        assert!(requested_projection(&["--projection".to_string()]).is_err());
-    }
-
-    #[test]
-    fn forbidden_default_detector_catches_a_removed_seam() {
-        assert!(contains_forbidden_default("Instant::now()"));
-        assert!(contains_forbidden_default("resolve(\"a\")"));
-        assert!(contains_forbidden_default("Instance::new()"));
-        assert!(contains_forbidden_default("File::open(\"x\")"));
-        assert!(!contains_forbidden_default("clock.now()"));
-    }
-
-    #[test]
-    fn projection_registry_matches_the_library() {
-        assert_eq!(
-            projection_options(),
-            PROJECTORS
-                .iter()
-                .map(|kind| kind.as_str().to_string())
-                .collect::<Vec<_>>()
-        );
-        assert!(!projection_options().contains(&"trace".to_string()));
-    }
-
-    #[test]
-    fn paths_are_closed_and_relative() {
-        let root = Path::new("/repo");
-        assert!(safe_path(root, "crates/css-auy/MODULE.md").is_ok());
-        assert!(safe_path(root, "/etc/passwd").is_err());
-        assert!(safe_path(root, "../segredo").is_err());
-    }
-
-    #[test]
-    fn yaml_parses_nested_maps_and_quoted_rules() {
-        let input = "id: css-auy\npublic:\n  contracts:\n    - lib.rs\ninvariants:\n  - id: a.b\n    rule: \"texto: com dois pontos\"\n    test: prova.rs\n";
-        let yaml = parse_yaml(input).unwrap();
-        assert_eq!(yaml.text("id"), Some("css-auy"));
-        let public = yaml.field("public").unwrap();
-        assert_eq!(public.list("contracts"), vec!["lib.rs".to_string()]);
-        let invariants = yaml.field("invariants").unwrap();
-        let Yaml::List(items) = invariants else {
-            panic!("invariants deve ser lista");
-        };
-        assert_eq!(items[0].text("id"), Some("a.b"));
-        assert_eq!(items[0].text("rule"), Some("texto: com dois pontos"));
-    }
-
-    #[test]
-    fn secret_detector_matches_value_shape_not_domain_names() {
-        assert!(!contains_secret("billing.invoice"));
-        assert!(contains_secret("pessoa@example.com"));
-        assert!(contains_secret("token sk-abcdef"));
-        assert!(contains_secret("/home/one/chave"));
-    }
-
-    #[test]
-    fn envelope_has_fixed_key_order() {
-        let text = envelope("verify", "{}", None, &[]);
-        assert!(text.starts_with(
-            "{\"success\":true,\"command\":\"verify\",\"data\":{},\"error\":null,\"warnings\":[]}"
-        ));
-    }
-
-    #[test]
-    fn sha256_is_stable() {
-        assert_eq!(
-            sha256(b"abc"),
-            "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
-        );
+        "boundary.imports" => (
+            "crate público não declara runtime HTTP nem I/O",
+            "não mede dependências transitivas",
+        ),
+        "boundary.data" => (
+            "módulo não declara tabela de outro dono",
+            "não verifica schema SQL",
+        ),
+        "test.located" => (
+            "testes de integração estão colocalizados no crate",
+            "não garante cobertura de comportamento",
+        ),
+        "commands.live" => (
+            "comandos do manifesto resolvem no repositório",
+            "não prova execução em CI",
+        ),
+        "verify.only_gate" => (
+            "verify é citado como único sinal no README e CI",
+            "não impede outro selo fora do repositório",
+        ),
+        "ctx.always_verifies" => (
+            "ctx termina com o comando de verificação",
+            "não mede utilidade do contexto",
+        ),
+        "index.fresh" => (
+            "spec, índices, referências e links estão frescos",
+            "não mede semântica dos documentos",
+        ),
+        "gen.only_path" => (
+            "tabela, preview, índice e refs derivam dos geradores",
+            "não mede qualidade do preview",
+        ),
+        "determinism.injected" => (
+            "núcleo não usa relógio, random, I/O ou HashMap diretos",
+            "não prova propriedades de todas as entradas",
+        ),
+        "errors.structured" => (
+            "ferramentas emitem envelope JSON com erro estruturado",
+            "não mede ergonomia humana",
+        ),
+        "dispatch.fail_loud" => (
+            "operação desconhecida falha alto com exit 2 e envelope",
+            "não mede todos os verbos",
+        ),
+        "secrets.absent" => (
+            "preview não contém segredo, PII ou caminho absoluto",
+            "não detecta segredo fora do preview",
+        ),
+        "semantic.contract" => (
+            "SemanticNode e superfície semântica existem",
+            "não prova semântica correta",
+        ),
+        "semantic.exhaustive" => (
+            "projeções derivam da árvore semântica",
+            "não prova afirmações de acessibilidade real",
+        ),
+        "fmt.check" => ("código formatado por rustfmt", "não prova estilo semântico"),
+        "size.file_length" => (
+            "nenhum arquivo editável passa de 500 linhas ou tem exceção em ADR",
+            "não mede coesão do arquivo",
+        ),
+        "lint.sync" => (
+            "bloco de lints do workspace igual ao canônico",
+            "não prova que lints cobrem todos os riscos",
+        ),
+        "lint.clippy" => (
+            "clippy sem warnings em todas as features",
+            "não prova ausência de bugs",
+        ),
+        "lint.clippy.min" => (
+            "clippy sem warnings sem features padrão",
+            "não prova ausência de bugs",
+        ),
+        "doc.build" => (
+            "rustdoc compila com warnings como erro",
+            "não prova qualidade do exemplo",
+        ),
+        "doc.links" => (
+            "links relativos existem em docs e raiz",
+            "não valida URLs externas",
+        ),
+        "doc.typos" => (
+            "documentação e comentários sem erros ortográficos",
+            "não valida estilo editorial",
+        ),
+        "test.unit" => ("testes unitários passam", "não cobre integração"),
+        "test.integration" => (
+            "testes de integração passam",
+            "não cobre uso real em navegador",
+        ),
+        "test.compile_fail" => (
+            "fixtures trybuild fixam o que não compila",
+            "não prova comportamento em runtime",
+        ),
+        "test.e2e" => (
+            "testes de aceitação ponta a ponta passam",
+            "não substitui navegador real",
+        ),
+        "test.property" => (
+            "testes de propriedade passam",
+            "não prova para todo input infinito",
+        ),
+        "test.no_default" => (
+            "workspace testa sem features padrão",
+            "não testa combinações futuras",
+        ),
+        "deps.policy" => (
+            "dependências respeitam allowlist, advisories e bans",
+            "não garante que toda dependência é necessária",
+        ),
+        "deps.unused" => (
+            "nenhuma dependência declarada sem uso",
+            "não mede dependências transitivas",
+        ),
+        "feature.matrix" => ("cada feature compila isoladamente", "não testa powerset"),
+        "api.snapshot" => (
+            "snapshot de API em docs/ref/api.txt confere com a fonte",
+            "não compara assinaturas completas",
+        ),
+        "manifest.identity" => (
+            "identidade crates.io e docs.rs completa nos três crates",
+            "não valida conteúdo do pacote",
+        ),
+        "pkg.check" => (
+            "tarball do núcleo empacota e compila",
+            "não prova publicação no crates.io",
+        ),
+        "quality.sonar.token" => (
+            "nenhum token Sonar versionado em texto claro",
+            "não detecta segredo em imagem ou log",
+        ),
+        "quality.sonar" => (
+            "análise SonarQube e quality gate bloqueante",
+            "não substitui revisão manual",
+        ),
+        "obs.instrument.coverage" => (
+            "crate público não emite telemetria de runtime por decisão no_std",
+            "não mede observabilidade do consumidor",
+        ),
+        "proof.verus" => (
+            "Verus é opcional e não adotado para este crate",
+            "não prova specs formais",
+        ),
+        _ => ("gate avaliado", "não prova propriedades fora do escopo"),
     }
 }
+
+include!("part_02.rs");
+include!("part_03.rs");
+include!("part_04.rs");
+include!("part_05.rs");
+include!("part_06.rs");
+include!("part_07.rs");
+include!("part_08.rs");

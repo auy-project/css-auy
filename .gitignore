@@ -2,3 +2,5 @@
 /Cargo.lock.bak/
 **/__pycache__/
 .knudge/ai/
+
+**/target/

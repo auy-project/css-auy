@@ -5,16 +5,24 @@
 //! público (`macros`, `tailwind`), preservando a árvore normal sem dependências.
 
 #![forbid(unsafe_code)]
+#![deny(missing_docs, unreachable_pub)]
+#![cfg_attr(docsrs, feature(doc_cfg))]
 
 extern crate proc_macro;
+
+use css_auy_macros_core::classes;
+use css_auy_macros_core::parser::Parser;
+use css_auy_macros_core::{
+    expand as expand_tw, expand_css, expand_palette, parse_classes, parse_css, parse_palette,
+    render_static,
+};
+use quote::quote;
 
 /// Valida um literal de classes Tailwind em compilação e produz `TwClass`.
 #[proc_macro]
 pub fn tw(input: proc_macro::TokenStream) -> proc_macro::TokenStream {
-    css_auy_macros_core::expand(input.into()).into()
+    expand_tw(input.into()).into()
 }
-
-use quote::quote;
 
 fn compile_error(message: &str) -> proc_macro::TokenStream {
     let message = proc_macro2::Literal::string(message);
@@ -37,9 +45,9 @@ fn compile_error(message: &str) -> proc_macro::TokenStream {
 /// `token()`, e os arrays `ALL` e `TOKENS`. Nomes são validados como `CssIdent`.
 #[proc_macro]
 pub fn palette(input: proc_macro::TokenStream) -> proc_macro::TokenStream {
-    let mut parser = css_auy_macros_core::parser::Parser::new(input.into());
-    match css_auy_macros_core::parse_palette(&mut parser) {
-        Ok(decl) => css_auy_macros_core::expand_palette(&decl).into(),
+    let mut parser = Parser::new(input.into());
+    match parse_palette(&mut parser) {
+        Ok(decl) => expand_palette(&decl).into(),
         Err(message) => compile_error(&message),
     }
 }
@@ -50,9 +58,9 @@ pub fn palette(input: proc_macro::TokenStream) -> proc_macro::TokenStream {
 /// habilita a feature `document`; não há impl blanket.
 #[proc_macro]
 pub fn classes(input: proc_macro::TokenStream) -> proc_macro::TokenStream {
-    let mut parser = css_auy_macros_core::parser::Parser::new(input.into());
-    match css_auy_macros_core::parse_classes(&mut parser, true) {
-        Ok(decl) => css_auy_macros_core::classes::expand(&decl).into(),
+    let mut parser = Parser::new(input.into());
+    match parse_classes(&mut parser, true) {
+        Ok(decl) => classes::expand(&decl).into(),
         Err(message) => compile_error(&message),
     }
 }
@@ -68,8 +76,8 @@ pub fn classes(input: proc_macro::TokenStream) -> proc_macro::TokenStream {
 /// arbitrário e seletores compostos não existem neste subconjunto.
 #[proc_macro]
 pub fn css(input: proc_macro::TokenStream) -> proc_macro::TokenStream {
-    match css_auy_macros_core::parse_css(input.into()) {
-        Ok(decl) => css_auy_macros_core::expand_css(&decl).into(),
+    match parse_css(input.into()) {
+        Ok(decl) => expand_css(&decl).into(),
         Err(message) => compile_error(&message),
     }
 }
@@ -81,9 +89,9 @@ pub fn css(input: proc_macro::TokenStream) -> proc_macro::TokenStream {
 /// por nome e regras na ordem de registro.
 #[proc_macro]
 pub fn css_static(input: proc_macro::TokenStream) -> proc_macro::TokenStream {
-    match css_auy_macros_core::parse_css(input.into()) {
+    match parse_css(input.into()) {
         Ok(decl) => {
-            let literal = proc_macro2::Literal::string(&css_auy_macros_core::render_static(&decl));
+            let literal = proc_macro2::Literal::string(&render_static(&decl));
             quote! { ::css_auy::StaticSheet::new(#literal) }.into()
         }
         Err(message) => compile_error(&message),

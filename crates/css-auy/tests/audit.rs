@@ -1,3 +1,7 @@
+#![allow(
+    clippy::disallowed_macros,
+    reason = "teste usa assert!/panic! para falha de fixture"
+)]
 //! `audit::file` sobre CSS de terceiros: uma rejeição e uma aceitação por regra,
 //! limites sem `panic`, e estabilidade byte a byte dos serializadores.
 

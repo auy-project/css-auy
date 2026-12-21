@@ -26,7 +26,7 @@ fn sample() -> SemanticNode {
 fn projections_preserve_the_canonical_contract() {
     let node = sample();
     assert!(OPERATIONS.len() <= 8);
-    assert_eq!(PROJECTORS.len(), 5);
+    assert_eq!(PROJECTORS.len(), 8);
     let semantic = project(ProjectionKind::Semantic, &node);
     for kind in PROJECTORS {
         let output = project(kind, &node);
@@ -35,6 +35,11 @@ fn projections_preserve_the_canonical_contract() {
         }
         if matches!(kind, ProjectionKind::Json) {
             assert_eq!(output, semantic);
+        }
+        if matches!(kind, ProjectionKind::Telemetry) {
+            assert!(!output.contains("R$ 10,00"));
+            assert!(!output.contains("Valor total"));
+            assert!(output.contains("\"status\":\"saved\""));
         }
     }
 }
