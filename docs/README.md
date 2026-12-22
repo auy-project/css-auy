@@ -6,7 +6,7 @@ Mapa canônico da documentação. O contrato executável está em [`../MODULE.md
 | Caminho | Conteúdo |
 |---|---|
 | [`design/`](design/README.md) | Domínio CSS, limites, API, determinismo, acessibilidade, Tailwind e testes |
-| [`adr/`](adr/README.md) | Decisões arquiteturais migradas e novas (0001–0009) |
+| [`adr/`](adr/README.md) | Decisões arquiteturais migradas e novas (0001–0011) |
 | [`usage/`](usage/README.md) | Como usar o crate em consumidores |
 | [`ref/`](ref/README.md) | Referências verificáveis, divergências e snapshot de API |
 | [`ops/`](ops/runbook.md) | Operação, release, rollback e telemetria |

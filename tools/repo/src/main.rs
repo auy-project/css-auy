@@ -317,8 +317,8 @@ fn gate_meta(id: &str) -> (&'static str, &'static str) {
             "não prova execução em CI",
         ),
         "verify.only_gate" => (
-            "verify é citado como único sinal no README e CI",
-            "não impede outro selo fora do repositório",
+            "decisões declaradas existem, todo ADR está no manifesto e sidecars existem",
+            "não prova correspondência histórica entre ADR e cada diff",
         ),
         "ctx.always_verifies" => (
             "ctx termina com o comando de verificação",

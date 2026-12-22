@@ -26,6 +26,8 @@ layer, sanitizer or browser paint checker.
   `!important` has no API.
 - `LayerOrder` always emits `a11y` last; there is no `without_a11y()`.
 - Identifiers use `CssIdent`; lengths carry their unit in `Length<U>`.
+- `palette!`/`css!` accept fractional `rem` lengths in hundredths (`0.5rem`, `1.25rem`,
+  `-0.75rem`); finer resolution than `0.01rem` fails at compile time (ADR 0010).
 - Output is byte-deterministic: no `HashMap`, float, clock, locale or implicit order.
 - `SemanticNode` is the single source of meaning. `ProjectionKind` has exactly eight
   projections: `semantic`, `json`, `summary`, `cli`, `voice`, `trace`, `visual`, `telemetry`.

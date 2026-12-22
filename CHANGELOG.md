@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.2.3] - 2026-12-22
+
+### Corrigido
+
+- `palette!`/`css!` aceitam comprimentos decimais em `rem` (`0.5rem`, `1.25rem`, `-0.75rem`),
+  separando número e unidade sem ponto flutuante; fração abaixo de `0.01rem` falha em compilação
+  em vez de arredondar (ADR 0010).
+- `verify.only_gate` valida em ambas as direções o manifesto e o diretório de ADRs, sem exigir
+  ADRs históricos no diff vigente; o helper de diff sem uso foi removido (ADR 0011).
+- Metadado `repository` corrigido para `https://github.com/auy-project/css-auy` e documentação de
+  uso/versão sincronizada para `0.2.3`.
+
 ## [0.2.2] - 2026-12-21
 
 - Adequação ao MAIA/project-guidelines: manifesto único `MODULE.md`, ADRs em `docs/adr/`,

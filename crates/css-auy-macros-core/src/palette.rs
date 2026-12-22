@@ -166,6 +166,9 @@ pub fn parse_length_text(raw: &str) -> Result<PaletteValue, String> {
     let Some(millionths) = parse_millionths(number) else {
         return Err(format!("número inválido em `{raw}`"));
     };
+    if millionths.rem_euclid(10_000) != 0 {
+        return Err(format!("comprimento fora da resolução de 0,01rem: `{raw}`"));
+    }
     let hundredths = millionths.div_euclid(10_000);
     i32::try_from(hundredths)
         .map(PaletteValue::Length)
@@ -186,7 +189,7 @@ pub fn parse_length_value(raw: &str) -> Option<i32> {
 }
 fn split_length(raw: &str) -> Option<(&str, &str)> {
     let index = raw.find(|character: char| {
-        !character.is_ascii_digit() && character != '-' && character != '+'
+        !character.is_ascii_digit() && !matches!(character, '-' | '+' | '.')
     })?;
     let (number, unit) = raw.split_at(index);
     if unit == "rem"
@@ -362,7 +365,19 @@ fn pascal_from_kebab(raw: &str) -> String {
 mod tests {
     use proc_macro2::TokenStream;
 
-    use super::{PaletteDecl, PaletteEntry, PaletteValue, expand};
+    use super::{PaletteDecl, PaletteEntry, PaletteValue, expand, parse_length_text};
+
+    #[test]
+    fn palette_length_accepts_fractional_rem_in_hundredths() {
+        assert_eq!(parse_length_text("1rem"), Ok(PaletteValue::Length(100)));
+        assert_eq!(parse_length_text("1.25rem"), Ok(PaletteValue::Length(125)));
+        assert_eq!(parse_length_text("0.5rem"), Ok(PaletteValue::Length(50)));
+        assert_eq!(parse_length_text("1.2rem"), Ok(PaletteValue::Length(120)));
+        assert_eq!(parse_length_text("-0.75rem"), Ok(PaletteValue::Length(-75)));
+        assert!(parse_length_text("1.125rem").is_err());
+        assert!(parse_length_text("1.234rem").is_err());
+        assert!(parse_length_text("1.25em").is_err());
+    }
 
     #[test]
     fn expanded_palette_has_all_contract_members() {

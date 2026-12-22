@@ -107,7 +107,7 @@ executa o comando declarado, `errors.structured` exige símbolos do contrato e t
 `module=`, `semantic.contract` executa `semantic::tests`, `semantic.exhaustive` executa a
 prova de projeções em `tests/aioa.rs`, e `evidence.semantic` exige `Escolha`,
 `Divergência` e `Prova` na ADR do diff. `gen.only_path` reconstrói derivados e compara
-bytes; `verify.only_gate` lê `git diff`, arquivos em stage, último commit e não rastreados.
+bytes; `verify.only_gate` confere o manifesto contra o diretório de ADRs e a existência dos sidecars (ADR 0011).
 
 `secrets.absent` casa forma de valor, não nome legítimo de domínio, em `ctx` e golden:
 `css-auy.render` passa; e-mail, token, caminho absoluto e UUID falham com

@@ -16,15 +16,15 @@ members = [
 resolver = "3"
 
 [workspace.package]
-version = "0.2.2"
+version = "0.2.3"
 edition = "2024"
 rust-version = "1.92"
 license = "MIT OR Apache-2.0"
-repository = "https://github.com/st-all-one/css-auy"
+repository = "https://github.com/auy-project/css-auy"
 publish = ["crates-io"]
 
 [workspace.dependencies]
-css-auy-macros = { version = "0.2.2", path = "crates/css-auy-macros" }
+css-auy-macros = { version = "0.2.3", path = "crates/css-auy-macros" }
 html-auy = "0.2.3"
 proc-macro2 = "1"
 quote = "1"

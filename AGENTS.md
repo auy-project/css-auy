@@ -16,7 +16,7 @@ locale, design e gates de navegador.
 
 1. [`MODULE.md`](MODULE.md) — identidade, `adoption: critical`, contratos, operações, invariantes.
 2. [`docs/design/`](docs/design/README.md) — princípios, limites, API, determinismo, a11y, Tailwind.
-3. [`docs/adr/`](docs/adr/README.md) — decisões migradas (`0001`–`0006`), adequação (`0007`),
+3. [`docs/adr/`](docs/adr/README.md) — decisões migradas (`0001`–`0011`); Adequação e gates:
    exceção de tamanho (`0008`) e consumo do `html-auy` 0.2.3 do registry (`0009`).
 4. [`docs/ref/`](docs/ref/README.md), [`docs/usage/`](docs/usage/README.md),
    [`docs/ops/`](docs/ops/runbook.md), [`docs/evidence/`](docs/evidence/README.md).

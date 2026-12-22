@@ -2,8 +2,9 @@
 
 > Typed, deterministic CSS artifacts for Rust. `no_std + alloc` by default; accessibility
 > baseline by construction; one `SemanticNode` with eight derived projections.
-> Version 0.2.2, Rust 1.92+, edition 2024. License: MIT OR Apache-2.0.
-> Canonical contract: [`MODULE.md`](MODULE.md). Docs: [`docs/README.md`](docs/README.md).
+> Version 0.2.3, Rust 1.92+, edition 2024. License: MIT OR Apache-2.0.
+> Canonical contract: [`MODULE.md`](MODULE.md). Usage: [`USAGE.md`](USAGE.md).
+> Docs: [`docs/README.md`](docs/README.md).
 
 ## Canonical facts
 
@@ -11,6 +12,8 @@
 - Default tree has no normal dependency; features: `audit`, `macros`, `tailwind`, `document`.
 - `html-auy` 0.2.3 is consumed from crates.io under the optional `document` feature.
 - `StyleSheet` rejects raw CSS strings; `calc` uses `Expr<T>`; `!important` has no API.
+- `palette!`/`css!` accept fractional `rem` lengths in hundredths (`0.5rem`, `1.25rem`,
+  `-0.75rem`); finer resolution fails at compile time (ADR 0010).
 - `a11y` layer is always emitted last; no `without_a11y()`.
 - `SemanticNode` projections: `semantic`, `json`, `summary`, `cli`, `voice`, `trace`, `visual`,
   `telemetry`; `telemetry` is scalar-only and excludes `value`/`name`.
@@ -39,7 +42,7 @@ Single ready signal: `./run.sh verify module=css-auy --strict`. `stdout` is JSON
 - [`README.md`](README.md) — product overview and features.
 - [`docs/usage/README.md`](docs/usage/README.md) — consumer usage.
 - [`docs/design/README.md`](docs/design/README.md) — CSS domain design.
-- [`docs/adr/README.md`](docs/adr/README.md) — decisions 0001–0009.
+- [`docs/adr/README.md`](docs/adr/README.md) — decisions 0001–0011.
 - [`docs/ref/divergencias.md`](docs/ref/divergencias.md) — review findings and status.
 - [`docs/ops/runbook.md`](docs/ops/runbook.md) — operation, CI and release.
 - [`docs/evidence/semantic/css-library.json`](docs/evidence/semantic/css-library.json) —

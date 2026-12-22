@@ -29,6 +29,14 @@ palette! {
     }
 }
 
+palette! {
+    namespace = "auy";
+    pub enum Spacing {
+        Md = 1.25rem,
+        Sm = 0.5rem,
+    }
+}
+
 classes! {
     pub enum Class {
         Card,
@@ -114,6 +122,31 @@ fn generated_palette_is_const_and_typed() {
     const INK_COLOR: Color = Var::Ink.color();
     assert_eq!(INK_COLOR.channels(), INK);
 }
+#[test]
+fn fractional_palette_lengths_keep_contract_precision() {
+    assert_eq!(Spacing::ALL.len(), 2);
+    assert_eq!(
+        Spacing::Md.token().render(),
+        Token::new(
+            name("md"),
+            Syntax::Length,
+            false,
+            Initial::length(Len::new(125)),
+        )
+        .render()
+    );
+    assert_eq!(
+        Spacing::Sm.token().render(),
+        Token::new(
+            name("sm"),
+            Syntax::Length,
+            false,
+            Initial::length(Len::new(50)),
+        )
+        .render()
+    );
+}
+
 #[test]
 fn generated_classes_are_tokens() {
     assert_eq!(Class::Card.as_str(), "card");

@@ -174,13 +174,30 @@ fn verify_module(root: &Path, manifests: &[Manifest], manifest: &Manifest) -> Ve
     ));
 
     let expected_verify = format!("./run.sh verify module={} --strict", manifest.id);
-    let changed = git_changed_names(root);
-    let decisions_ok = manifest.decisions.iter().all(|id| {
-        let relative = format!("docs/adr/{id}.md");
-        root.join(&relative).is_file()
-            && (changed.contains(&relative)
-                || relative == "docs/adr/0007-adequacao-maia-e-repo-local.md")
+    let listed = manifest.decisions.iter().collect::<BTreeSet<_>>();
+    let mut decisions_ok = manifest.decisions.iter().all(|id| {
+        root.join(format!("docs/adr/{id}.md")).is_file()
     });
+    if let Ok(entries) = fs::read_dir(root.join("docs/adr")) {
+        for entry in entries.flatten() {
+            let path = entry.path();
+            if path.extension().and_then(OsStr::to_str) != Some("md") {
+                continue;
+            }
+            let Some(stem) = path.file_stem().and_then(OsStr::to_str) else {
+                decisions_ok = false;
+                continue;
+            };
+            if stem == "README" || stem == "TEMPLATE" {
+                continue;
+            }
+            if !listed.contains(&stem.to_string()) {
+                decisions_ok = false;
+            }
+        }
+    } else {
+        decisions_ok = false;
+    }
     let golden_ok = manifest
         .golden
         .iter()
@@ -189,7 +206,7 @@ fn verify_module(root: &Path, manifests: &[Manifest], manifest: &Manifest) -> Ve
         "verify.only_gate",
         &manifest_file,
         manifest.command("verify") == Some(expected_verify.as_str()) && decisions_ok && golden_ok,
-        "Decisões e sidecars devem estar no mesmo diff.",
+        "Cada ADR declarado existe, todo ADR do diretório está em MODULE.md e os sidecars existem.",
         Instant::now(),
     ));
 

@@ -14,6 +14,26 @@ let order = LayerOrder::default();
 assert!(order.contains(LayerId::A11Y));
 ```
 
+## Paleta com `rem` decimal
+
+`palette!` e o bloco `palette` de `css!` aceitam comprimentos em `rem` com até duas casas
+decimais, sem ponto flutuante e sem arredondamento silencioso (ADR 0010):
+
+```rust
+use css_auy::palette;
+
+palette! {
+    namespace = "auy";
+    pub enum Spacing {
+        Md = 1.25rem,
+        Sm = 0.5rem,
+    }
+}
+```
+
+`1rem` vira `100` centésimos, `1.25rem` vira `125` e `0.5rem` vira `50`; resolução menor que
+`0.01rem` (como `1.125rem`) falha em compilação.
+
 ## Folha e auditoria
 
 - `StyleSheet::new().rule(...)` constrói regras em camadas; `render()` devolve o CSS canônico.

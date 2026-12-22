@@ -21,7 +21,7 @@ workspace = true
 [dependencies]
 proc-macro2.workspace = true
 quote.workspace = true
-css-auy-macros-core = { version = "0.2.2", path = "../css-auy-macros-core" }
+css-auy-macros-core = { version = "0.2.3", path = "../css-auy-macros-core" }
 
 [package.metadata.docs.rs]
 all-features = true

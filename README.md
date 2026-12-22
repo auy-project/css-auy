@@ -3,7 +3,8 @@
 **CSS é um artefato, não um texto.** Uma biblioteca Rust para declarar CSS tipado, com saída
 canônica byte a byte, baseline `a11y` emitida por construção e auditoria explícita.
 
-Contrato executável: [`MODULE.md`](MODULE.md). Documentação: [`docs/README.md`](docs/README.md).
+Contrato executável: [`MODULE.md`](MODULE.md). Uso: [`USAGE.md`](USAGE.md) e
+[`docs/usage/README.md`](docs/usage/README.md). Documentação: [`docs/README.md`](docs/README.md).
 Notas: [`CHANGELOG.md`](CHANGELOG.md). Release: [`docs/ops/release.md`](docs/ops/release.md).
 
 ## O que é

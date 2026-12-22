@@ -133,7 +133,7 @@ reflow, animação. Nenhuma regra dessa lista vira tipo no `css-auy`. A regra de
 ## 9. Versões
 
 - Edition 2024; MSRV 1.92; toolchain de desenvolvimento 1.100 (D35).
-- Versão vigente `0.2.2`; os três crates publicam em ordem de dependência.
+- Versão vigente `0.2.3`; os três crates publicam em ordem de dependência.
 - Licença: `MIT OR Apache-2.0`, com textos em `LICENSE-MIT` e `LICENSE-APACHE` (D14).
 
 ## 10. Repositório separado

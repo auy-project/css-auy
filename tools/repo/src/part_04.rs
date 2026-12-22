@@ -193,28 +193,6 @@ fn cargo_test_counts(args: &[&str], root: &Path) -> (bool, usize) {
     }
 }
 
-fn git_changed_names(root: &Path) -> BTreeSet<String> {
-    let mut names = BTreeSet::new();
-    let commands: [&[&str]; 4] = [
-        &["diff", "--name-only", "HEAD"],
-        &["diff", "--cached", "--name-only", "HEAD"],
-        &["show", "--pretty=format:", "--name-only", "HEAD"],
-        &["ls-files", "--others", "--exclude-standard"],
-    ];
-    for command in commands {
-        let owned = command
-            .iter()
-            .map(|item| item.to_string())
-            .collect::<Vec<_>>();
-        if let Ok((_, stdout, _)) = run_captured("git", &owned, root) {
-            for line in stdout.lines() {
-                names.insert(line.to_string());
-            }
-        }
-    }
-    names
-}
-
 fn contains_forbidden_default(content: &str) -> bool {
     [
         "SystemTime::",

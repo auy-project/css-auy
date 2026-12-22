@@ -12,7 +12,7 @@
   "steps_added": 0,
   "barrier_codes": ["nao-medido", "camada-biblioteca"],
   "baseline": {
-    "version": "0.2.2",
+    "version": "0.2.3",
     "success": false
   },
   "facilitator": "pendente: facilitador externo não designado",

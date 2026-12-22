@@ -239,6 +239,10 @@ decisions:
   - 0005-gates-executaveis
   - 0006-sri-fora-do-crate
   - 0007-adequacao-maia-e-repo-local
+  - 0008-excecao-tamanho-arquivos-legados
+  - 0009-html-auy-registry
+  - 0010-comprimento-decimal-em-rem
+  - 0011-gate-adr-e-sidecars
 invariants:
   - id: stylesheet.a11y-always-last
     rule: "A camada a11y é sempre emitida e vem depois de toda camada estética."
